@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renovação do Transporte Escolar — 2027</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .option-card {
+      transition: all 0.16s ease;
+    }
+    .option-card:hover {
+      border-color: #f59e0b;
+      background-color: #fffbeb;
+    }
+    .option-card.selected {
+      border-color: #d97706;
+      background-color: #fffbeb;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 sm:py-10">
+    <!-- Hero Header -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
+      <div class="h-2 bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500"></div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+            <i data-lucide="bus" class="w-3.5 h-3.5"></i>
+            Ano Letivo 2027
+          </span>
+          <span class="text-xs text-slate-500 flex items-center gap-1">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            Leva menos de 1 minuto
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1.5">
+          Renovação do Transporte Escolar — 2027
+        </h1>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Por favor, preencha o formulário abaixo para confirmar a continuidade do serviço de transporte escolar do(a) seu/sua filho(a) em 2027 e auxiliar na organização das rotas e horários.
+        </p>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="px-5 sm:px-6 pb-4">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+          <span id="step-label" class="font-medium text-slate-700">Etapa 1 de 3 — Identificação</span>
+          <span id="step-pct">33%</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 33%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error banner -->
+    <div id="submit-error" class="hidden mb-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-xl p-4 flex items-start gap-2.5">
+      <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+      <div>
+        <p class="font-semibold">Não foi possível enviar sua resposta.</p>
+        <p class="text-xs text-rose-700 mt-0.5">Verifique sua conexão com a internet e tente novamente.</p>
+      </div>
+    </div>
+
+    <!-- Dynamic Form Card -->
+    <div id="form-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <!-- Step 1 -->
+      <div id="step-1" class="space-y-5">
+        <div>
+          <label for="student-name" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Nome completo do(a) aluno(a) <span class="text-rose-500">*</span>
+          </label>
+          <input id="student-name" type="text" autocomplete="name" placeholder="Digite o nome completo"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" />
+          <p id="err-student" class="hidden text-xs text-rose-600 mt-1">Informe o nome completo do(a) aluno(a).</p>
+        </div>
+
+        <div>
+          <p class="block text-sm font-semibold text-slate-800 mb-2">
+            Você gostaria de continuar com o transporte escolar em 2027? <span class="text-rose-500">*</span>
+          </p>
+          <div class="space-y-2.5" id="decision-options">
+            <button type="button" data-decision="sim"
+              class="option-card w-full text-left p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-slate-900">Sim, quero continuar em 2027</p>
+                <p class="text-xs text-slate-500">Garantir a vaga para o próximo ano letivo</p>
+              </div>
+              <span class="radio-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></span>
+            </button>
+
+            <button type="button" data-decision="indeciso"
+              class="option-card w-full text-left p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="help-circle" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-slate-900">Ainda não decidi</p>
+                <p class="text-xs text-slate-500">Aguardando definição de escola, turno ou rotina</p>
+              </div>
+              <span class="radio-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></span>
+            </button>
+
+            <button type="button" data-decision="nao"
+              class="option-card w-full text-left p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+                <i data-lucide="x-circle" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold text-slate-900">Não vamos continuar em 2027</p>
+                <p class="text-xs text-slate-500">Liberar a vaga para o próximo ano</p>
+              </div>
+              <span class="radio-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></span>
+            </button>
+          </div>
+          <p id="err-decision" class="hidden text-xs text-rose-600 mt-1.5">Selecione uma das opções acima.</p>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button id="btn-step1-next" type="button"
+            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+            Continuar
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2A: SIM -->
+      <div id="step-2-sim" class="hidden space-y-5 fade-in">
+        <div>
+          <p class="text-sm font-semibold text-slate-800 mb-2">
+            Em 2027, o(a) aluno(a) continuará na mesma escola e no mesmo turno? <span class="text-rose-500">*</span>
+          </p>
+          <p class="text-xs text-slate-500 mb-3">
+            Se nada mudar, você já segue direto para a confirmação final.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="same-data-options">
+            <button type="button" data-same="tudo_igual"
+              class="option-card text-left p-4 rounded-xl border border-slate-200 flex items-start gap-3">
+              <i data-lucide="sparkles" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-sm font-semibold text-slate-900">Sim, tudo igual</p>
+                <p class="text-xs text-slate-500 mt-0.5">Mesma escola e mesmo turno</p>
+              </div>
+            </button>
+            <button type="button" data-same="com_alteracao"
+              class="option-card text-left p-4 rounded-xl border border-slate-200 flex items-start gap-3">
+              <i data-lucide="pencil-line" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-sm font-semibold text-slate-900">Haverá alteração</p>
+                <p class="text-xs text-slate-500 mt-0.5">Mudou de escola e/ou de turno</p>
+              </div>
+            </button>
+          </div>
+          <p id="err-same" class="hidden text-xs text-rose-600 mt-1.5">Selecione se continuará tudo igual ou se haverá alteração.</p>
+        </div>
+
+        <!-- Conditional changes panel -->
+        <div id="changes-panel" class="hidden space-y-4 bg-slate-50 border border-slate-200 rounded-xl p-4 fade-in">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">
+              Marque o que vai mudar em 2027 (você pode selecionar mais de uma opção):
+            </p>
+            <div class="flex flex-wrap gap-2" id="change-toggles">
+              <button type="button" data-change="escola" class="change-chip px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:border-amber-500 transition">
+                Escola
+              </button>
+              <button type="button" data-change="turno" class="change-chip px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:border-amber-500 transition">
+                Turno
+              </button>
+            </div>
+            <p id="err-changes" class="hidden text-xs text-rose-600 mt-1.5">Selecione pelo menos um item que mudou.</p>
+          </div>
+
+          <div id="field-escola" class="hidden">
+            <label for="new-school" class="block text-sm font-medium text-slate-800 mb-1">
+              Qual será a nova escola? <span class="text-rose-500">*</span>
+            </label>
+            <input id="new-school" type="text" placeholder="Digite o nome da nova escola"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div id="field-turno" class="hidden">
+            <label for="new-shift" class="block text-sm font-medium text-slate-800 mb-1">
+              Qual será o novo turno? <span class="text-rose-500">*</span>
+            </label>
+            <select id="new-shift"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">Selecione o turno</option>
+              <option value="Manhã">Manhã</option>
+              <option value="Tarde">Tarde</option>
+              <option value="Integral">Integral</option>
+            </select>
+          </div>
+          <p id="err-change-fields" class="hidden text-xs text-rose-600">Preencha todos os campos marcados acima.</p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between">
+          <button type="button" data-back="1"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Voltar
+          </button>
+          <button id="btn-step2-sim-next" type="button"
+            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+            Ir para confirmação
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2B: INDECISO -->
+      <div id="step-2-indeciso" class="hidden space-y-5 fade-in">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+          <div class="text-sm text-amber-950 leading-relaxed">
+            <p class="font-semibold mb-1">Atenção ao prazo de reserva</p>
+            <p>A vaga do(a) aluno(a) ficará reservada até o final de <strong>dezembro</strong>. Caso a confirmação seja enviada após esse prazo, não poderemos garantir a disponibilidade da vaga para 2027.</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between">
+          <button type="button" data-back="1"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Voltar
+          </button>
+          <button id="btn-submit-indeciso" type="button"
+            class="submit-btn inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+            <span>Enviar resposta</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2C: NÃO CONTINUA -->
+      <div id="step-2-nao" class="hidden space-y-5 fade-in">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700">
+          Agradecemos pela confiança neste ano! Se quiser, informe o motivo (opcional) para nos ajudar a melhorar.
+        </div>
+
+        <div>
+          <label for="decline-reason" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Motivo <span class="text-slate-400 font-normal">(opcional)</span>
+          </label>
+          <select id="decline-reason"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="">Prefiro não informar</option>
+            <option value="Mudança de escola ou cidade">Mudança de escola ou cidade</option>
+            <option value="Família fará o transporte">Família fará o transporte</option>
+            <option value="Valor da mensalidade">Valor da mensalidade</option>
+            <option value="Outro motivo">Outro motivo</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="decline-notes" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Mensagem ou sugestão <span class="text-slate-400 font-normal">(opcional)</span>
+          </label>
+          <textarea id="decline-notes" rows="2" placeholder="Fique à vontade para deixar um recado..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between">
+          <button type="button" data-back="1"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Voltar
+          </button>
+          <button id="btn-submit-nao" type="button"
+            class="submit-btn inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+            <span>Confirmar encerramento</span>
+            <i data-lucide="check" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: CONFIRMAÇÃO FINAL (SIM) -->
+      <div id="step-3-sim" class="hidden space-y-5 fade-in">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Resumo da renovação</p>
+          <p id="summary-text" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input id="fee-checkbox" type="checkbox"
+              class="mt-1 w-4 h-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500" />
+            <span class="text-sm text-slate-800 leading-snug">
+              <strong>Confirmação de ciência:</strong> Estou ciente de que a mensalidade sofrerá reajuste em 2027 (valor ainda não definido, a ser comunicado posteriormente) e confirmo o interesse na renovação da vaga. <span class="text-rose-500">*</span>
+            </span>
+          </label>
+          <p id="err-fee" class="hidden text-xs text-rose-600 mt-2">Marque a caixa acima para concluir a confirmação.</p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between">
+          <button type="button" data-back="2-sim"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Voltar
+          </button>
+          <button id="btn-submit-sim" type="button"
+            class="submit-btn inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+            <span>Confirmar vaga para 2027</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: SUCCESS -->
+      <div id="step-success" class="hidden text-center py-6 space-y-4 fade-in">
+        <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+          <i data-lucide="check" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Resposta registrada!</h2>
+          <p id="success-desc" class="text-sm text-slate-600 mt-1 max-w-md mx-auto"></p>
+          <p id="demo-notice" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3 max-w-md mx-auto">
+            Modo prévia: para gravar na planilha real, cole a URL do seu Apps Script na constante <code>APPS_SCRIPT_URL</code> dentro do <code>index.html</code>.
+          </p>
+        </div>
+        <div class="pt-2">
+          <button id="btn-another-child" type="button"
+            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            Responder para outro(a) filho(a)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-400 mt-6">
+      Transporte Escolar — Renovação 2027
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // PASSO FINAL: Cole abaixo a URL do Web App gerada no Google Apps Script
+      // (Exemplo: 'https://script.google.com/macros/s/AKfycb.../exec')
+      // =========================================================================
+      const APPS_SCRIPT_URL = 'COLE_AQUI_A_URL_DO_SEU_APPS_SCRIPT';
+
+      const state = {
+        decision: '',
+        sameData: '',
+        changes: new Set(),
+        submitting: false
+      };
+
+      const el = (id) => document.getElementById(id);
+      const allSteps = ['step-1', 'step-2-sim', 'step-2-indeciso', 'step-2-nao', 'step-3-sim', 'step-success'];
+
+      function showStep(stepId, label, pct) {
+        allSteps.forEach((id) => el(id).classList.add('hidden'));
+        el(stepId).classList.remove('hidden');
+        el('step-label').textContent = label;
+        el('step-pct').textContent = pct + '%';
+        el('progress-bar').style.width = pct + '%';
+        el('submit-error').classList.add('hidden');
+      }
+
+      function setSubmitting(isLoading) {
+        state.submitting = isLoading;
+        document.querySelectorAll('.submit-btn').forEach((btn) => {
+          btn.disabled = isLoading;
+          btn.classList.toggle('opacity-60', isLoading);
+          btn.classList.toggle('cursor-not-allowed', isLoading);
+          const span = btn.querySelector('span');
+          if (span) {
+            if (isLoading) {
+              btn.dataset.origText = span.textContent;
+              span.textContent = 'Enviando...';
+            } else if (btn.dataset.origText) {
+              span.textContent = btn.dataset.origText;
+            }
+          }
+        });
+      }
+
+      async function sendToGoogleSheets(payload, successMessage) {
+        if (state.submitting) return;
+        el('submit-error').classList.add('hidden');
+
+        const isConfigured = APPS_SCRIPT_URL.startsWith('https://script.google.com/');
+        if (!isConfigured) {
+          el('success-desc').textContent = successMessage;
+          el('demo-notice').classList.remove('hidden');
+          showStep('step-success', 'Concluído', 100);
+          return;
+        }
+
+        setSubmitting(true);
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          el('success-desc').textContent = successMessage;
+          el('demo-notice').classList.add('hidden');
+          showStep('step-success', 'Concluído', 100);
+        } catch (err) {
+          el('submit-error').classList.remove('hidden');
+        } finally {
+          setSubmitting(false);
+        }
+      }
+
+      // Decision selection
+      document.querySelectorAll('#decision-options button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.decision = btn.dataset.decision;
+          el('err-decision').classList.add('hidden');
+          document.querySelectorAll('#decision-options button').forEach((b) => {
+            const selected = b === btn;
+            b.classList.toggle('selected', selected);
+            const dot = b.querySelector('.radio-dot');
+            dot.classList.toggle('border-amber-600', selected);
+            dot.classList.toggle('bg-amber-500', selected);
+            dot.classList.toggle('border-slate-300', !selected);
+          });
+        });
+      });
+
+      // Step 1 Next
+      el('btn-step1-next').addEventListener('click', () => {
+        const student = el('student-name').value.trim();
+        let valid = true;
+        if (!student) { el('err-student').classList.remove('hidden'); valid = false; } else { el('err-student').classList.add('hidden'); }
+        if (!state.decision) { el('err-decision').classList.remove('hidden'); valid = false; } else { el('err-decision').classList.add('hidden'); }
+        if (!valid) return;
+
+        if (state.decision === 'sim') {
+          showStep('step-2-sim', 'Etapa 2 de 3 — Escola e turno', 66);
+        } else if (state.decision === 'indeciso') {
+          showStep('step-2-indeciso', 'Etapa 2 de 2 — Aviso de prazo', 90);
+        } else {
+          showStep('step-2-nao', 'Etapa 2 de 2 — Encerramento', 90);
+        }
+      });
+
+      // Back buttons
+      document.querySelectorAll('[data-back]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.back;
+          if (target === '1') {
+            showStep('step-1', 'Etapa 1 de 3 — Identificação', 33);
+          } else if (target === '2-sim') {
+            showStep('step-2-sim', 'Etapa 2 de 3 — Escola e turno', 66);
+          }
+        });
+      });
+
+      // Same data selection
+      document.querySelectorAll('#same-data-options button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.sameData = btn.dataset.same;
+          el('err-same').classList.add('hidden');
+          document.querySelectorAll('#same-data-options button').forEach((b) => {
+            b.classList.toggle('selected', b === btn);
+          });
+          el('changes-panel').classList.toggle('hidden', state.sameData !== 'com_alteracao');
+        });
+      });
+
+      // Change chips
+      document.querySelectorAll('#change-toggles button').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const key = chip.dataset.change;
+          if (state.changes.has(key)) {
+            state.changes.delete(key);
+            chip.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-600');
+            chip.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+            el('field-' + key).classList.add('hidden');
+          } else {
+            state.changes.add(key);
+            chip.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-600');
+            chip.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+            el('field-' + key).classList.remove('hidden');
+          }
+          el('err-changes').classList.add('hidden');
+          el('err-change-fields').classList.add('hidden');
+        });
+      });
+
+      // Step 2 SIM Next
+      el('btn-step2-sim-next').addEventListener('click', () => {
+        if (!state.sameData) {
+          el('err-same').classList.remove('hidden');
+          return;
+        }
+        if (state.sameData === 'com_alteracao') {
+          if (state.changes.size === 0) {
+            el('err-changes').classList.remove('hidden');
+            return;
+          }
+          if ((state.changes.has('escola') && !el('new-school').value.trim()) ||
+              (state.changes.has('turno') && !el('new-shift').value)) {
+            el('err-change-fields').classList.remove('hidden');
+            return;
+          }
+          el('err-change-fields').classList.add('hidden');
+        }
+
+        const student = el('student-name').value.trim();
+        let detail = 'na mesma escola e no mesmo turno';
+        if (state.sameData === 'com_alteracao') {
+          const parts = [];
+          if (state.changes.has('escola')) parts.push('nova escola: ' + el('new-school').value.trim());
+          if (state.changes.has('turno')) parts.push('novo turno: ' + el('new-shift').value);
+          detail = 'com alterações (' + parts.join(' • ') + ')';
+        }
+        el('summary-text').textContent = student + ' — Renovação para 2027 ' + detail + '.';
+        showStep('step-3-sim', 'Etapa 3 de 3 — Confirmação', 100);
+      });
+
+      // Submit SIM
+      el('btn-submit-sim').addEventListener('click', () => {
+        if (!el('fee-checkbox').checked) {
+          el('err-fee').classList.remove('hidden');
+          return;
+        }
+        el('err-fee').classList.add('hidden');
+
+        const student = el('student-name').value.trim();
+        const isChanged = state.sameData === 'com_alteracao';
+        const mudouEscola = isChanged && state.changes.has('escola');
+        const mudouTurno = isChanged && state.changes.has('turno');
+
+        let situacao = 'Mesma escola e mesmo turno';
+        if (mudouEscola && mudouTurno) situacao = 'Troca de escola e turno';
+        else if (mudouEscola) situacao = 'Troca de escola';
+        else if (mudouTurno) situacao = 'Troca de turno';
+
+        sendToGoogleSheets(
+          {
+            aluno: student,
+            decisao: 'Sim, quero continuar em 2027',
+            situacao: situacao,
+            novaEscola: mudouEscola ? el('new-school').value.trim() : '',
+            novoTurno: mudouTurno ? el('new-shift').value : '',
+            ciencia: 'Ciente de reajuste em 2027',
+            observacao: ''
+          },
+          'A renovação de ' + student + ' para 2027 foi registrada com sucesso!'
+        );
+      });
+
+      // Submit INDECISO
+      el('btn-submit-indeciso').addEventListener('click', () => {
+        const student = el('student-name').value.trim();
+        sendToGoogleSheets(
+          {
+            aluno: student,
+            decisao: 'Ainda não decidi',
+            situacao: 'Indeciso',
+            novaEscola: '',
+            novoTurno: '',
+            ciencia: 'Ciente do prazo até dezembro',
+            observacao: ''
+          },
+          'Resposta registrada para ' + student + '. Lembrando que a vaga permanece reservada até o final de dezembro.'
+        );
+      });
+
+      // Submit NÃO
+      el('btn-submit-nao').addEventListener('click', () => {
+        const student = el('student-name').value.trim();
+        const obs = [el('decline-reason').value, el('decline-notes').value.trim()].filter(Boolean).join(' — ');
+        sendToGoogleSheets(
+          {
+            aluno: student,
+            decisao: 'Não vamos continuar em 2027',
+            situacao: 'Não continua',
+            novaEscola: '',
+            novoTurno: '',
+            ciencia: '',
+            observacao: obs
+          },
+          'Resposta registrada para ' + student + '. Agradecemos pela confiança ao longo deste ano!'
+        );
+      });
+
+      // Reset for another child
+      el('btn-another-child').addEventListener('click', () => {
+        el('student-name').value = '';
+        el('new-school').value = '';
+        el('new-shift').value = '';
+        el('decline-reason').value = '';
+        el('decline-notes').value = '';
+        el('fee-checkbox').checked = false;
+
+        state.decision = '';
+        state.sameData = '';
+        state.changes.clear();
+
+        document.querySelectorAll('#decision-options button, #same-data-options button').forEach((b) => {
+          b.classList.remove('selected');
+          const dot = b.querySelector('.radio-dot');
+          if (dot) {
+            dot.classList.remove('border-amber-600', 'bg-amber-500');
+            dot.classList.add('border-slate-300');
+          }
+        });
+        document.querySelectorAll('#change-toggles button').forEach((c) => {
+          c.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-600');
+          c.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+        });
+        ['escola', 'turno'].forEach((k) => el('field-' + k).classList.add('hidden'));
+        el('changes-panel').classList.add('hidden');
+        showStep('step-1', 'Etapa 1 de 3 — Identificação', 33);
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

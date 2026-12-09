@@ -1,0 +1,18 @@
+{
+  "name": "Gestão Transporte Escolar",
+  "short_name": "Transporte",
+  "description": "Plataforma web mobile-first para gerenciamento de clientes, rotas e financeiro.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Crect x='36' y='52' width='120' height='80' rx='18' fill='%232563eb'/%3E%3Crect x='50' y='66' width='92' height='34' rx='8' fill='%23e2e8f0'/%3E%3Ccircle cx='66' cy='136' r='14' fill='%23f8fafc'/%3E%3Ccircle cx='126' cy='136' r='14' fill='%23f8fafc'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -2,640 +2,1917 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Renovação do Transporte Escolar — 2027</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Transporte Escolar — Gestão</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='12' y='18' width='40' height='26' rx='6' fill='%232563eb'/%3E%3Ccircle cx='22' cy='46' r='5' fill='%23f8fafc'/%3E%3Ccircle cx='42' cy='46' r='5' fill='%23f8fafc'/%3E%3C/svg%3E" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
       color: #0f172a;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
     }
-    .option-card {
-      transition: all 0.16s ease;
-    }
-    .option-card:hover {
-      border-color: #f59e0b;
-      background-color: #fffbeb;
-    }
-    .option-card.selected {
-      border-color: #d97706;
-      background-color: #fffbeb;
-      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
-    }
-    .fade-in {
-      animation: fadeIn 0.22s ease-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .modal-backdrop { animation: fadeIn 0.16s ease-out; }
+    .modal-sheet { animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .toast-enter { animation: slideUp 0.22s ease-out; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 sm:py-10">
-    <!-- Hero Header -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
-      <div class="h-2 bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500"></div>
-      <div class="p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
-            <i data-lucide="bus" class="w-3.5 h-3.5"></i>
-            Ano Letivo 2027
-          </span>
-          <span class="text-xs text-slate-500 flex items-center gap-1">
-            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-            Leva menos de 1 minuto
-          </span>
-        </div>
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1.5">
-          Renovação do Transporte Escolar — 2027
-        </h1>
-        <p class="text-sm text-slate-600 leading-relaxed">
-          Por favor, preencha o formulário abaixo para confirmar a continuidade do serviço de transporte escolar do(a) seu/sua filho(a) em 2027 e auxiliar na organização das rotas e horários.
-        </p>
-      </div>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
 
-      <!-- Progress bar -->
-      <div class="px-5 sm:px-6 pb-4">
-        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-          <span id="step-label" class="font-medium text-slate-700">Etapa 1 de 3 — Identificação</span>
-          <span id="step-pct">33%</span>
-        </div>
-        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="progress-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 33%"></div>
-        </div>
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-5 bg-slate-900 text-white">
+    <div class="w-full max-w-sm bg-slate-800/90 border border-slate-700/80 rounded-3xl p-6 shadow-2xl space-y-5 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center mx-auto shadow-lg shadow-blue-600/30">
+        <i data-lucide="bus" class="w-7 h-7 text-white"></i>
       </div>
-    </div>
-
-    <!-- Error banner -->
-    <div id="submit-error" class="hidden mb-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-xl p-4 flex items-start gap-2.5">
-      <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
       <div>
-        <p class="font-semibold">Não foi possível enviar sua resposta.</p>
-        <p class="text-xs text-rose-700 mt-0.5">Verifique sua conexão com a internet e tente novamente.</p>
+        <h1 class="text-xl font-bold tracking-tight">Transporte Escolar</h1>
+        <p class="text-xs text-slate-400 mt-1">Acesse com sua conta Google autorizada</p>
       </div>
+
+      <div id="config-warning" class="hidden text-left bg-amber-500/15 border border-amber-400/30 rounded-2xl p-3.5 text-xs text-amber-200 space-y-1">
+        <p class="font-bold text-amber-300">Configuração pendente</p>
+        <p>Abra o arquivo <code class="bg-slate-900 px-1 py-0.5 rounded">index.html</code> e preencha <strong>API_URL</strong> e <strong>GOOGLE_CLIENT_ID</strong> no topo do script.</p>
+      </div>
+
+      <div id="login-error" class="hidden text-left bg-rose-500/15 border border-rose-400/30 rounded-2xl p-3 text-xs text-rose-200"></div>
+
+      <div id="google-btn-container" class="flex justify-center py-2 min-h-[44px]"></div>
+
+      <div id="login-loading" class="hidden items-center justify-center gap-2 text-xs text-blue-300">
+        <span class="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin inline-block"></span>
+        <span>Validando acesso e carregando planilha...</span>
+      </div>
+
+      <p class="text-[11px] text-slate-500">Acesso restrito aos e-mails cadastrados na aba <strong>Usuarios</strong>.</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL (hidden until authenticated) -->
+  <div id="app-shell" class="hidden max-w-lg mx-auto min-h-screen bg-slate-50 shadow-xl flex-col relative pb-24">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pt-3.5 pb-3 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-500 flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="bus" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-bold leading-tight truncate">Transporte Escolar</h1>
+            <p id="header-user-info" class="text-[11px] text-slate-300 truncate">Carregando...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30"></span>
+          <button id="btn-refresh" type="button" title="Atualizar dados" aria-label="Atualizar dados"
+            class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-logout" type="button" title="Sair" aria-label="Sair"
+            class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-200 transition-colors">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Network Sync Indicator -->
+    <div id="sync-bar" class="hidden sticky top-[62px] z-20 bg-blue-600 text-white text-[11px] font-semibold px-4 py-1.5 flex items-center justify-center gap-2 shadow-sm">
+      <span class="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin inline-block"></span>
+      <span id="sync-bar-text">Sincronizando com a planilha...</span>
     </div>
 
-    <!-- Dynamic Form Card -->
-    <div id="form-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-      <!-- Step 1 -->
-      <div id="step-1" class="space-y-5">
-        <div>
-          <label for="student-name" class="block text-sm font-semibold text-slate-800 mb-1.5">
-            Nome completo do(a) aluno(a) <span class="text-rose-500">*</span>
-          </label>
-          <input id="student-name" type="text" autocomplete="name" placeholder="Digite o nome completo"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" />
-          <p id="err-student" class="hidden text-xs text-rose-600 mt-1">Informe o nome completo do(a) aluno(a).</p>
-        </div>
+    <!-- Main Content Area -->
+    <main id="app-main" class="flex-1 px-4 py-4 space-y-4"></main>
 
-        <div>
-          <p class="block text-sm font-semibold text-slate-800 mb-2">
-            Você gostaria de continuar com o transporte escolar em 2027? <span class="text-rose-500">*</span>
-          </p>
-          <div class="space-y-2.5" id="decision-options">
-            <button type="button" data-decision="sim"
-              class="option-card w-full text-left p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
-              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <i data-lucide="check-circle" class="w-5 h-5"></i>
-              </div>
-              <div class="flex-1">
-                <p class="text-sm font-semibold text-slate-900">Sim, quero continuar em 2027</p>
-                <p class="text-xs text-slate-500">Garantir a vaga para o próximo ano letivo</p>
-              </div>
-              <span class="radio-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></span>
-            </button>
+    <!-- Floating Action Button -->
+    <button id="fab-btn" type="button" aria-label="Adicionar"
+      class="hidden fixed bottom-20 right-4 sm:right-[calc(50%-15rem)] z-30 w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white shadow-lg shadow-blue-600/30 flex items-center justify-center transition-all">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
 
-            <button type="button" data-decision="indeciso"
-              class="option-card w-full text-left p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
-              <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                <i data-lucide="help-circle" class="w-5 h-5"></i>
-              </div>
-              <div class="flex-1">
-                <p class="text-sm font-semibold text-slate-900">Ainda não decidi</p>
-                <p class="text-xs text-slate-500">Aguardando definição de escola, turno ou rotina</p>
-              </div>
-              <span class="radio-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></span>
-            </button>
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-1.5 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+      <div id="bottom-nav-items" class="grid grid-cols-6 gap-0.5"></div>
+    </nav>
+  </div>
 
-            <button type="button" data-decision="nao"
-              class="option-card w-full text-left p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
-              <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
-                <i data-lucide="x-circle" class="w-5 h-5"></i>
-              </div>
-              <div class="flex-1">
-                <p class="text-sm font-semibold text-slate-900">Não vamos continuar em 2027</p>
-                <p class="text-xs text-slate-500">Liberar a vaga para o próximo ano</p>
-              </div>
-              <span class="radio-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></span>
-            </button>
-          </div>
-          <p id="err-decision" class="hidden text-xs text-rose-600 mt-1.5">Selecione uma das opções acima.</p>
-        </div>
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden"></div>
 
-        <div class="pt-2 flex justify-end">
-          <button id="btn-step1-next" type="button"
-            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
-            Continuar
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 2A: SIM -->
-      <div id="step-2-sim" class="hidden space-y-5 fade-in">
-        <div>
-          <p class="text-sm font-semibold text-slate-800 mb-2">
-            Em 2027, o(a) aluno(a) continuará na mesma escola e no mesmo turno? <span class="text-rose-500">*</span>
-          </p>
-          <p class="text-xs text-slate-500 mb-3">
-            Se nada mudar, você já segue direto para a confirmação final.
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="same-data-options">
-            <button type="button" data-same="tudo_igual"
-              class="option-card text-left p-4 rounded-xl border border-slate-200 flex items-start gap-3">
-              <i data-lucide="sparkles" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
-              <div>
-                <p class="text-sm font-semibold text-slate-900">Sim, tudo igual</p>
-                <p class="text-xs text-slate-500 mt-0.5">Mesma escola e mesmo turno</p>
-              </div>
-            </button>
-            <button type="button" data-same="com_alteracao"
-              class="option-card text-left p-4 rounded-xl border border-slate-200 flex items-start gap-3">
-              <i data-lucide="pencil-line" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
-              <div>
-                <p class="text-sm font-semibold text-slate-900">Haverá alteração</p>
-                <p class="text-xs text-slate-500 mt-0.5">Mudou de escola e/ou de turno</p>
-              </div>
-            </button>
-          </div>
-          <p id="err-same" class="hidden text-xs text-rose-600 mt-1.5">Selecione se continuará tudo igual ou se haverá alteração.</p>
-        </div>
-
-        <!-- Conditional changes panel -->
-        <div id="changes-panel" class="hidden space-y-4 bg-slate-50 border border-slate-200 rounded-xl p-4 fade-in">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">
-              Marque o que vai mudar em 2027 (você pode selecionar mais de uma opção):
-            </p>
-            <div class="flex flex-wrap gap-2" id="change-toggles">
-              <button type="button" data-change="escola" class="change-chip px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:border-amber-500 transition">
-                Escola
-              </button>
-              <button type="button" data-change="turno" class="change-chip px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:border-amber-500 transition">
-                Turno
-              </button>
-            </div>
-            <p id="err-changes" class="hidden text-xs text-rose-600 mt-1.5">Selecione pelo menos um item que mudou.</p>
-          </div>
-
-          <div id="field-escola" class="hidden">
-            <label for="new-school" class="block text-sm font-medium text-slate-800 mb-1">
-              Qual será a nova escola? <span class="text-rose-500">*</span>
-            </label>
-            <input id="new-school" type="text" placeholder="Digite o nome da nova escola"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-
-          <div id="field-turno" class="hidden">
-            <label for="new-shift" class="block text-sm font-medium text-slate-800 mb-1">
-              Qual será o novo turno? <span class="text-rose-500">*</span>
-            </label>
-            <select id="new-shift"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="">Selecione o turno</option>
-              <option value="Manhã">Manhã</option>
-              <option value="Tarde">Tarde</option>
-              <option value="Integral">Integral</option>
-            </select>
-          </div>
-          <p id="err-change-fields" class="hidden text-xs text-rose-600">Preencha todos os campos marcados acima.</p>
-        </div>
-
-        <div class="pt-2 flex items-center justify-between">
-          <button type="button" data-back="1"
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Voltar
-          </button>
-          <button id="btn-step2-sim-next" type="button"
-            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
-            Ir para confirmação
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 2B: INDECISO -->
-      <div id="step-2-indeciso" class="hidden space-y-5 fade-in">
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
-          <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
-          <div class="text-sm text-amber-950 leading-relaxed">
-            <p class="font-semibold mb-1">Atenção ao prazo de reserva</p>
-            <p>A vaga do(a) aluno(a) ficará reservada até o final de <strong>dezembro</strong>. Caso a confirmação seja enviada após esse prazo, não poderemos garantir a disponibilidade da vaga para 2027.</p>
-          </div>
-        </div>
-
-        <div class="pt-2 flex items-center justify-between">
-          <button type="button" data-back="1"
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Voltar
-          </button>
-          <button id="btn-submit-indeciso" type="button"
-            class="submit-btn inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-semibold px-5 py-2.5 rounded-xl transition">
-            <span>Enviar resposta</span>
-            <i data-lucide="send" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 2C: NÃO CONTINUA -->
-      <div id="step-2-nao" class="hidden space-y-5 fade-in">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700">
-          Agradecemos pela confiança neste ano! Se quiser, informe o motivo (opcional) para nos ajudar a melhorar.
-        </div>
-
-        <div>
-          <label for="decline-reason" class="block text-sm font-semibold text-slate-800 mb-1.5">
-            Motivo <span class="text-slate-400 font-normal">(opcional)</span>
-          </label>
-          <select id="decline-reason"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <option value="">Prefiro não informar</option>
-            <option value="Mudança de escola ou cidade">Mudança de escola ou cidade</option>
-            <option value="Família fará o transporte">Família fará o transporte</option>
-            <option value="Valor da mensalidade">Valor da mensalidade</option>
-            <option value="Outro motivo">Outro motivo</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="decline-notes" class="block text-sm font-semibold text-slate-800 mb-1.5">
-            Mensagem ou sugestão <span class="text-slate-400 font-normal">(opcional)</span>
-          </label>
-          <textarea id="decline-notes" rows="2" placeholder="Fique à vontade para deixar um recado..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-        </div>
-
-        <div class="pt-2 flex items-center justify-between">
-          <button type="button" data-back="1"
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Voltar
-          </button>
-          <button id="btn-submit-nao" type="button"
-            class="submit-btn inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
-            <span>Confirmar encerramento</span>
-            <i data-lucide="check" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 3: CONFIRMAÇÃO FINAL (SIM) -->
-      <div id="step-3-sim" class="hidden space-y-5 fade-in">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Resumo da renovação</p>
-          <p id="summary-text" class="text-sm text-slate-800 leading-relaxed"></p>
-        </div>
-
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
-          <label class="flex items-start gap-3 cursor-pointer">
-            <input id="fee-checkbox" type="checkbox"
-              class="mt-1 w-4 h-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500" />
-            <span class="text-sm text-slate-800 leading-snug">
-              <strong>Confirmação de ciência:</strong> Estou ciente de que a mensalidade sofrerá reajuste em 2027 (valor ainda não definido, a ser comunicado posteriormente) e confirmo o interesse na renovação da vaga. <span class="text-rose-500">*</span>
-            </span>
-          </label>
-          <p id="err-fee" class="hidden text-xs text-rose-600 mt-2">Marque a caixa acima para concluir a confirmação.</p>
-        </div>
-
-        <div class="pt-2 flex items-center justify-between">
-          <button type="button" data-back="2-sim"
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            Voltar
-          </button>
-          <button id="btn-submit-sim" type="button"
-            class="submit-btn inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
-            <span>Confirmar vaga para 2027</span>
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 4: SUCCESS -->
-      <div id="step-success" class="hidden text-center py-6 space-y-4 fade-in">
-        <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-          <i data-lucide="check" class="w-7 h-7"></i>
-        </div>
-        <div>
-          <h2 class="text-xl font-bold text-slate-900">Resposta registrada!</h2>
-          <p id="success-desc" class="text-sm text-slate-600 mt-1 max-w-md mx-auto"></p>
-          <p id="demo-notice" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3 max-w-md mx-auto">
-            Modo prévia: para gravar na planilha real, cole a URL do seu Apps Script na constante <code>APPS_SCRIPT_URL</code> dentro do <code>index.html</code>.
-          </p>
-        </div>
-        <div class="pt-2">
-          <button id="btn-another-child" type="button"
-            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
-            <i data-lucide="user-plus" class="w-4 h-4"></i>
-            Responder para outro(a) filho(a)
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <footer class="text-center text-xs text-slate-400 mt-6">
-      Transporte Escolar — Renovação 2027
-    </footer>
-  </main>
+  <!-- Toast Root -->
+  <div id="toast-root" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col items-center gap-2"></div>
 
   <script>
-    (function () {
-      // =========================================================================
-      // PASSO FINAL: Cole abaixo a URL do Web App gerada no Google Apps Script
-      // (Exemplo: 'https://script.google.com/macros/s/AKfycb.../exec')
-      // =========================================================================
-      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwbZMpQzf4nRZ4j03EqvY54PPmMAoDOSgNGuTLGQQqr12GB8YRER4kqFrVXafqNb-DelA/exec';
+    // =========================================================================
+    // CONFIGURAÇÃO — PREENCHA ESTAS 2 LINHAS ANTES DE SUBIR NO GITHUB PAGES
+    // =========================================================================
+    const CONFIG = {
+      API_URL: "COLE_AQUI_A_URL_DO_APP_DA_WEB_DO_APPS_SCRIPT",
+      GOOGLE_CLIENT_ID: "COLE_AQUI_SEU_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+    };
 
-      const state = {
-        decision: '',
-        sameData: '',
-        changes: new Set(),
-        submitting: false
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const SHIFTS = ['Manhã', 'Tarde', 'Integral'];
+    const ROUTES_OPT = ['Ida e volta', 'Somente ida', 'Somente volta'];
+    const EXPENSE_REFS = ['Carro', 'Casa', 'Roça', 'Outros'];
+
+    const state = {
+      idToken: null,
+      user: null,
+      permissions: {},
+      activeTab: 'clientes',
+      selectedRouteId: null,
+      routeAttendance: {},
+      filters: {
+        clientSearch: '',
+        clientStatus: 'Ativo',
+        clientPayment: 'Todos',
+        clientSchool: 'Todas',
+        clientShift: 'Todos',
+        paymentMonth: 'Todos',
+        paymentSearch: '',
+        expenseMonth: 'Todos',
+        expenseRef: 'Todas',
+        expenseSearch: ''
+      },
+      clients: [],
+      routes: [],
+      payments: [],
+      expenses: [],
+      billing: [],
+      otherExpenses: []
+    };
+
+    let billingChartInstance = null;
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function isAdmin() {
+      return state.user && state.user.perfil === 'ADMIN';
+    }
+
+    function formatBRL(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '-';
+      const parts = String(isoDate).slice(0, 10).split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatDateTimeBR(isoDateTime) {
+      if (!isoDateTime) return '-';
+      const s = String(isoDateTime);
+      if (s.includes('T')) {
+        const [d, t] = s.split('T');
+        return `${formatDateBR(d)} às ${t.slice(0, 5)}`;
+      }
+      return s;
+    }
+
+    function getMonthKeyFromISO(isoStr) {
+      const s = String(isoStr || '');
+      if (s.length >= 7 && s[4] === '-') {
+        return `${s.slice(5, 7)}/${s.slice(0, 4)}`;
+      }
+      const m = s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return `${m[2]}/${m[3]}`;
+      return '';
+    }
+
+    function nowLocalDateTimeInput() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function todayLocalDateInput() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
+    function sanitizePhone(phone) {
+      return String(phone || '').replace(/\D/g, '');
+    }
+
+    function formatPhoneDisplay(phone) {
+      const d = sanitizePhone(phone);
+      if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+      if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+      return phone || 'Não informado';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-slate-800 text-white',
+        warning: 'bg-amber-600 text-white',
+        danger: 'bg-rose-600 text-white'
       };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium ${colors[type] || colors.info}`;
+      el.textContent = message;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
 
-      const el = (id) => document.getElementById(id);
-      const allSteps = ['step-1', 'step-2-sim', 'step-2-indeciso', 'step-2-nao', 'step-3-sim', 'step-success'];
+    function setSyncing(active, text = 'Sincronizando com a planilha...') {
+      const bar = document.getElementById('sync-bar');
+      const label = document.getElementById('sync-bar-text');
+      if (active) {
+        label.textContent = text;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
 
-      function showStep(stepId, label, pct) {
-        allSteps.forEach((id) => el(id).classList.add('hidden'));
-        el(stepId).classList.remove('hidden');
-        el('step-label').textContent = label;
-        el('step-pct').textContent = pct + '%';
-        el('progress-bar').style.width = pct + '%';
-        el('submit-error').classList.add('hidden');
+    function openModal(htmlContent) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div id="modal-overlay" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div class="modal-sheet bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            ${htmlContent}
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+      document.getElementById('modal-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-overlay') closeModal();
+      });
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    // Local attendance storage (stays saved on the phone during the trip)
+    function loadAttendanceStorage() {
+      try {
+        const raw = localStorage.getItem('transporte_route_attendance_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') state.routeAttendance = parsed;
+        }
+      } catch (_) {}
+    }
+
+    function saveAttendanceStorage() {
+      try {
+        localStorage.setItem('transporte_route_attendance_v1', JSON.stringify(state.routeAttendance));
+      } catch (_) {}
+    }
+
+    function isStudentCheckedInRoute(routeId, clientId) {
+      return Array.isArray(state.routeAttendance[routeId]) && state.routeAttendance[routeId].includes(clientId);
+    }
+
+    function toggleStudentAttendance(routeId, clientId) {
+      if (!Array.isArray(state.routeAttendance[routeId])) state.routeAttendance[routeId] = [];
+      const idx = state.routeAttendance[routeId].indexOf(clientId);
+      if (idx >= 0) state.routeAttendance[routeId].splice(idx, 1);
+      else state.routeAttendance[routeId].push(clientId);
+      saveAttendanceStorage();
+    }
+
+    function clearRouteAttendance(routeId) {
+      state.routeAttendance[routeId] = [];
+      saveAttendanceStorage();
+    }
+
+    function getUnassignedActiveClients() {
+      const assigned = new Set(state.routes.flatMap(r => r.studentIds));
+      return state.clients.filter(c => c.status === 'Ativo' && !assigned.has(c.id));
+    }
+
+    function getClientRoutes(clientId) {
+      return state.routes.filter(r => r.studentIds.includes(clientId));
+    }
+
+    // =========================================================================
+    // API & GOOGLE AUTH
+    // =========================================================================
+    async function apiCall(action, payload = {}, syncLabel = 'Salvando na planilha...') {
+      setSyncing(true, syncLabel);
+      try {
+        const res = await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ idToken: state.idToken, action, ...payload })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          const msg = json.error || 'Erro ao comunicar com o servidor.';
+          if (/Sessão inválida|Token|não autorizado/i.test(msg)) {
+            logout(msg);
+          }
+          throw new Error(msg);
+        }
+        return json.data;
+      } finally {
+        setSyncing(false);
+      }
+    }
+
+    async function loadBootstrap(showFeedback = false) {
+      const data = await apiCall('bootstrap', {}, 'Carregando planilha...');
+      state.user = data.user;
+      state.permissions = data.permissions || {};
+      state.clients = data.clients || [];
+      state.routes = data.routes || [];
+      state.payments = data.payments || [];
+      state.expenses = data.expenses || [];
+      state.billing = data.billing || [];
+      state.otherExpenses = data.otherExpenses || [];
+
+      if (!isAdmin() && !['clientes', 'rotas'].includes(state.activeTab)) {
+        state.activeTab = 'clientes';
       }
 
-      function setSubmitting(isLoading) {
-        state.submitting = isLoading;
-        document.querySelectorAll('.submit-btn').forEach((btn) => {
-          btn.disabled = isLoading;
-          btn.classList.toggle('opacity-60', isLoading);
-          btn.classList.toggle('cursor-not-allowed', isLoading);
-          const span = btn.querySelector('span');
-          if (span) {
-            if (isLoading) {
-              btn.dataset.origText = span.textContent;
-              span.textContent = 'Enviando...';
-            } else if (btn.dataset.origText) {
-              span.textContent = btn.dataset.origText;
+      // Default month filters to most recent available month
+      const payMonths = [...new Set(state.payments.map(p => getMonthKeyFromISO(p.dataHora)).filter(Boolean))];
+      if (state.filters.paymentMonth === 'Todos' && payMonths.length) {
+        state.filters.paymentMonth = payMonths[payMonths.length - 1];
+      }
+      const expMonths = [...new Set(state.expenses.map(e => getMonthKeyFromISO(e.data)).filter(Boolean))];
+      if (state.filters.expenseMonth === 'Todos' && expMonths.length) {
+        state.filters.expenseMonth = expMonths[expMonths.length - 1];
+      }
+
+      document.getElementById('login-screen').classList.add('hidden');
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('hidden');
+      shell.classList.add('flex');
+
+      renderApp();
+      if (showFeedback) showToast('Dados atualizados!', 'info');
+    }
+
+    async function handleGoogleCredential(response) {
+      const errBox = document.getElementById('login-error');
+      const loadBox = document.getElementById('login-loading');
+      errBox.classList.add('hidden');
+      loadBox.classList.remove('hidden');
+      loadBox.classList.add('flex');
+
+      state.idToken = response.credential;
+      try {
+        try { sessionStorage.setItem('transporte_id_token', state.idToken); } catch (_) {}
+        await loadBootstrap(false);
+      } catch (err) {
+        state.idToken = null;
+        try { sessionStorage.removeItem('transporte_id_token'); } catch (_) {}
+        errBox.textContent = err.message || 'Falha ao autenticar.';
+        errBox.classList.remove('hidden');
+      } finally {
+        loadBox.classList.add('hidden');
+        loadBox.classList.remove('flex');
+      }
+    }
+
+    function logout(reason = '') {
+      state.idToken = null;
+      state.user = null;
+      try { sessionStorage.removeItem('transporte_id_token'); } catch (_) {}
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('flex');
+      document.getElementById('login-screen').classList.remove('hidden');
+      const errBox = document.getElementById('login-error');
+      if (reason) {
+        errBox.textContent = reason;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.classList.add('hidden');
+      }
+    }
+
+    function initGoogleSignIn() {
+      const isPlaceholder = CONFIG.API_URL.includes('COLE_AQUI') || CONFIG.GOOGLE_CLIENT_ID.includes('COLE_AQUI');
+      if (isPlaceholder) {
+        document.getElementById('config-warning').classList.remove('hidden');
+        return;
+      }
+
+      // Restore session if present
+      let savedToken = null;
+      try { savedToken = sessionStorage.getItem('transporte_id_token'); } catch (_) {}
+      if (savedToken) {
+        state.idToken = savedToken;
+        document.getElementById('login-loading').classList.remove('hidden');
+        document.getElementById('login-loading').classList.add('flex');
+        loadBootstrap(false).catch(() => {
+          document.getElementById('login-loading').classList.add('hidden');
+          document.getElementById('login-loading').classList.remove('flex');
+        });
+      }
+
+      const waitForGsi = setInterval(() => {
+        if (window.google && google.accounts && google.accounts.id) {
+          clearInterval(waitForGsi);
+          google.accounts.id.initialize({
+            client_id: CONFIG.GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredential
+          });
+          google.accounts.id.renderButton(
+            document.getElementById('google-btn-container'),
+            { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', width: 260 }
+          );
+        }
+      }, 150);
+    }
+
+    // =========================================================================
+    // HEADER & NAVIGATION
+    // =========================================================================
+    function setTab(tab) {
+      if (!isAdmin() && !['clientes', 'rotas'].includes(tab)) return;
+      state.activeTab = tab;
+      if (tab !== 'rotas') state.selectedRouteId = null;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHeaderAndNav() {
+      const userInfo = document.getElementById('header-user-info');
+      const roleBadge = document.getElementById('role-badge');
+      const navItems = document.getElementById('bottom-nav-items');
+      const fab = document.getElementById('fab-btn');
+
+      if (state.user) {
+        userInfo.textContent = state.user.nome || state.user.email;
+        roleBadge.textContent = isAdmin() ? 'Admin' : 'Colab.';
+        roleBadge.className = isAdmin()
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+      }
+
+      const allTabs = [
+        { id: 'clientes', label: 'Clientes', icon: 'users' },
+        { id: 'rotas', label: 'Rotas', icon: 'route' },
+        { id: 'pagamentos', label: 'Pagtos', icon: 'check-circle-2' },
+        { id: 'despesas', label: 'Despesas', icon: 'receipt' },
+        { id: 'faturamento', label: 'Faturam.', icon: 'bar-chart-3' },
+        { id: 'outros', label: 'Outros', icon: 'wallet' }
+      ];
+      const tabs = isAdmin() ? allTabs : allTabs.filter(t => ['clientes', 'rotas'].includes(t.id));
+      navItems.className = isAdmin() ? 'grid grid-cols-6 gap-0.5' : 'grid grid-cols-2 gap-2 max-w-xs mx-auto';
+
+      navItems.innerHTML = tabs.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button type="button" data-tab="${t.id}"
+            class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition-all ${active ? 'text-blue-600 bg-blue-50 font-semibold' : 'text-slate-500 hover:text-slate-800'}">
+            <i data-lucide="${t.icon}" class="w-[18px] h-[18px] mb-0.5 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}"></i>
+            <span class="text-[10px] leading-none truncate">${t.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      navItems.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTab(btn.dataset.tab));
+      });
+
+      const isRouteDetail = state.activeTab === 'rotas' && Boolean(state.selectedRouteId);
+      const showFab = (isRouteDetail && state.permissions.editarAlunosNaRota) ||
+        (isAdmin() && ['clientes', 'rotas', 'pagamentos', 'despesas', 'outros'].includes(state.activeTab));
+
+      if (showFab) {
+        fab.classList.remove('hidden');
+        fab.innerHTML = isRouteDetail
+          ? '<i data-lucide="user-plus" class="w-6 h-6"></i>'
+          : '<i data-lucide="plus" class="w-6 h-6"></i>';
+        fab.setAttribute('aria-label', isRouteDetail ? 'Adicionar aluno à rota' : 'Adicionar novo registro');
+      } else {
+        fab.classList.add('hidden');
+      }
+    }
+
+    function renderUnassignedWarningBanner() {
+      if (!isAdmin()) return '';
+      const unassigned = getUnassignedActiveClients();
+      if (unassigned.length === 0) return '';
+      const label = unassigned.length === 1
+        ? '1 aluno ativo está sem rota'
+        : `${unassigned.length} alunos ativos estão sem rota`;
+      return `
+        <button type="button" class="unassigned-warning-btn w-full text-left bg-amber-50 hover:bg-amber-100/80 border border-amber-300/90 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-sm transition-colors">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-amber-950 truncate">${label}</p>
+              <p class="text-[11px] text-amber-800 truncate">Toque para ver quem é e alocar em uma rota</p>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-amber-700 shrink-0"></i>
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 1: CLIENTES
+    // =========================================================================
+    function renderClientesView() {
+      const admin = isAdmin();
+      const activeClients = state.clients.filter(c => c.status === 'Ativo');
+      const paidCount = activeClients.filter(c => c.statusPagamento === 'Pago').length;
+      const unpaidCount = activeClients.filter(c => c.statusPagamento !== 'Pago').length;
+      const morningCount = activeClients.filter(c => c.turno === 'Manhã').length;
+      const afternoonCount = activeClients.filter(c => c.turno === 'Tarde').length;
+
+      const q = state.filters.clientSearch.trim().toLowerCase();
+      const filtered = state.clients.filter(c => {
+        if (!admin && c.status !== 'Ativo') return false;
+        if (admin && state.filters.clientStatus !== 'Todos' && c.status !== state.filters.clientStatus) return false;
+        if (admin && state.filters.clientPayment !== 'Todos' && c.statusPagamento !== state.filters.clientPayment) return false;
+        if (state.filters.clientSchool !== 'Todas' && c.escola !== state.filters.clientSchool) return false;
+        if (state.filters.clientShift !== 'Todos' && c.turno !== state.filters.clientShift) return false;
+        if (q && !`${c.aluno} ${c.responsavel} ${c.escola} ${c.endereco}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const schools = [...new Set(state.clients.map(c => c.escola).filter(Boolean))].sort();
+
+      const kpiHtml = admin
+        ? `
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+              <p class="text-[11px] text-slate-500 font-medium">Ativos</p>
+              <p class="text-xl font-bold text-slate-900 mt-0.5">${activeClients.length}</p>
+            </div>
+            <div class="bg-emerald-50/80 rounded-2xl p-3 border border-emerald-200/70 shadow-sm">
+              <p class="text-[11px] text-emerald-700 font-medium">Pagos (mês)</p>
+              <p class="text-xl font-bold text-emerald-700 mt-0.5">${paidCount}</p>
+            </div>
+            <div class="bg-rose-50/80 rounded-2xl p-3 border border-rose-200/70 shadow-sm">
+              <p class="text-[11px] text-rose-700 font-medium">Pendentes</p>
+              <p class="text-xl font-bold text-rose-700 mt-0.5">${unpaidCount}</p>
+            </div>
+          </div>
+        `
+        : `
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+              <p class="text-[11px] text-slate-500 font-medium">Ativos</p>
+              <p class="text-xl font-bold text-slate-900 mt-0.5">${activeClients.length}</p>
+            </div>
+            <div class="bg-sky-50/80 rounded-2xl p-3 border border-sky-200/70 shadow-sm">
+              <p class="text-[11px] text-sky-700 font-medium">Manhã</p>
+              <p class="text-xl font-bold text-sky-700 mt-0.5">${morningCount}</p>
+            </div>
+            <div class="bg-indigo-50/80 rounded-2xl p-3 border border-indigo-200/70 shadow-sm">
+              <p class="text-[11px] text-indigo-700 font-medium">Tarde</p>
+              <p class="text-xl font-bold text-indigo-700 mt-0.5">${afternoonCount}</p>
+            </div>
+          </div>
+        `;
+
+      const listHtml = filtered.length === 0
+        ? `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 text-xs text-slate-500">Nenhum aluno encontrado.</div>`
+        : filtered.map(c => {
+            const isPaid = c.statusPagamento === 'Pago';
+            const waNum = sanitizePhone(c.telefone);
+            return `
+              <div class="client-card bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm hover:border-blue-300 cursor-pointer active:scale-[0.99]" data-client-id="${c.id}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(c.aluno)}</h3>
+                      ${c.status !== 'Ativo' ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200 text-slate-600">Inativo</span>' : ''}
+                    </div>
+                    <p class="text-xs text-slate-500 truncate mt-0.5">Resp.: ${escapeHtml(c.responsavel)}</p>
+                  </div>
+                  ${admin ? `
+                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                      ${isPaid ? 'Pago' : 'Não Pago'}
+                    </span>
+                  ` : `
+                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">${escapeHtml(c.turno)}</span>
+                  `}
+                </div>
+                <div class="mt-2.5 flex items-center justify-between gap-2 text-xs text-slate-600">
+                  <div class="flex items-center gap-2 flex-wrap min-w-0">
+                    <span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-lg text-[11px] font-medium truncate max-w-[175px]">
+                      <i data-lucide="school" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                      <span class="truncate">${escapeHtml(c.escola)}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-lg text-[11px] font-medium">
+                      <i data-lucide="clock" class="w-3 h-3 text-slate-400"></i>${escapeHtml(c.turno)}
+                    </span>
+                    ${admin ? `<span class="text-[11px] font-semibold text-slate-700">${formatBRL(c.valor)}</span>` : ''}
+                  </div>
+                  ${waNum ? `
+                    <a href="https://wa.me/55${waNum}" target="_blank" rel="noopener noreferrer"
+                      class="quick-wa-link shrink-0 w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                      <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    </a>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        ${kpiHtml}
+        ${renderUnassignedWarningBanner()}
+        <div class="space-y-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="client-search-input" type="search" value="${escapeHtml(state.filters.clientSearch)}"
+              placeholder="Buscar aluno, responsável ou escola..."
+              class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${admin ? `
+              <select id="filter-client-status" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                <option value="Ativo" ${state.filters.clientStatus === 'Ativo' ? 'selected' : ''}>Ativos</option>
+                <option value="Inativo" ${state.filters.clientStatus === 'Inativo' ? 'selected' : ''}>Inativos</option>
+                <option value="Todos" ${state.filters.clientStatus === 'Todos' ? 'selected' : ''}>Todos status</option>
+              </select>
+              <select id="filter-client-payment" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                <option value="Todos" ${state.filters.clientPayment === 'Todos' ? 'selected' : ''}>Pagto: Todos</option>
+                <option value="Não Pago" ${state.filters.clientPayment === 'Não Pago' ? 'selected' : ''}>Não Pago</option>
+                <option value="Pago" ${state.filters.clientPayment === 'Pago' ? 'selected' : ''}>Pago</option>
+              </select>
+            ` : ''}
+            <select id="filter-client-shift" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-700">
+              <option value="Todos" ${state.filters.clientShift === 'Todos' ? 'selected' : ''}>Turno: Todos</option>
+              ${SHIFTS.map(s => `<option value="${s}" ${state.filters.clientShift === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <select id="filter-client-school" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-700 max-w-[160px]">
+              <option value="Todas" ${state.filters.clientSchool === 'Todas' ? 'selected' : ''}>Escola: Todas</option>
+              ${schools.map(sc => `<option value="${escapeHtml(sc)}" ${state.filters.clientSchool === sc ? 'selected' : ''}>${escapeHtml(sc)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 px-0.5">
+          <span>Exibindo <strong>${filtered.length}</strong> aluno(s)</span>
+          <span>Toque no card para detalhes</span>
+        </div>
+        <div class="space-y-2.5">${listHtml}</div>
+      `;
+    }
+
+    function bindClientesEvents() {
+      const searchInput = document.getElementById('client-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.filters.clientSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          renderApp();
+          const ni = document.getElementById('client-search-input');
+          if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+        });
+      }
+      const st = document.getElementById('filter-client-status');
+      if (st) st.addEventListener('change', (e) => { state.filters.clientStatus = e.target.value; renderApp(); });
+      const py = document.getElementById('filter-client-payment');
+      if (py) py.addEventListener('change', (e) => { state.filters.clientPayment = e.target.value; renderApp(); });
+      const sh = document.getElementById('filter-client-shift');
+      if (sh) sh.addEventListener('change', (e) => { state.filters.clientShift = e.target.value; renderApp(); });
+      const sc = document.getElementById('filter-client-school');
+      if (sc) sc.addEventListener('change', (e) => { state.filters.clientSchool = e.target.value; renderApp(); });
+
+      document.querySelectorAll('.quick-wa-link').forEach(a => a.addEventListener('click', (e) => e.stopPropagation()));
+      document.querySelectorAll('.client-card').forEach(card => {
+        card.addEventListener('click', () => openClientDetailModal(card.dataset.clientId));
+      });
+    }
+
+    function openClientDetailModal(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const admin = isAdmin();
+      const isPaid = c.statusPagamento === 'Pago';
+      const waNum = sanitizePhone(c.telefone);
+      const waNum2 = sanitizePhone(c.telefoneSegundo);
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco)}`;
+      const cRoutes = getClientRoutes(c.id);
+
+      openModal(`
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(c.aluno)}</h2>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${c.status === 'Ativo' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600'}">${escapeHtml(c.status)}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.escola)} • ${escapeHtml(c.turno)}</p>
+          </div>
+          <button type="button" id="close-modal-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4">
+          ${admin ? `
+            <div class="rounded-2xl p-3.5 border ${isPaid ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-medium ${isPaid ? 'text-emerald-700' : 'text-rose-700'}">Mensalidade (Venc. dia ${c.vencimento || 4})</p>
+                <p class="text-lg font-bold text-slate-900">${formatBRL(c.valor)}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${isPaid ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                ${isPaid ? 'Pago no mês' : 'Não Pago'}
+              </span>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-3 gap-2">
+            <a href="https://wa.me/55${waNum}" target="_blank" rel="noopener noreferrer"
+              class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 text-xs font-semibold">
+              <i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp</span>
+            </a>
+            <a href="tel:${waNum}"
+              class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 text-xs font-semibold">
+              <i data-lucide="phone" class="w-4 h-4"></i><span>Ligar</span>
+            </a>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
+              class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold">
+              <i data-lucide="map-pin" class="w-4 h-4"></i><span>Mapa</span>
+            </a>
+          </div>
+
+          ${admin ? `
+            <div class="grid ${!isPaid ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+              ${!isPaid ? `
+                <button type="button" id="btn-register-payment"
+                  class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm">
+                  <i data-lucide="check-circle" class="w-4 h-4"></i><span>Registrar pagamento</span>
+                </button>
+              ` : ''}
+              <button type="button" id="btn-generate-pdf"
+                class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm">
+                <i data-lucide="file-text" class="w-4 h-4"></i><span>Gerar contrato PDF</span>
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2.5 text-xs border border-slate-200/70">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Contato e Logística</p>
+            <div>
+              <span class="text-slate-500 block">Responsável principal</span>
+              <span class="font-semibold text-slate-900">${escapeHtml(c.responsavel)}</span>
+              <span class="text-slate-600 block">${formatPhoneDisplay(c.telefone)}</span>
+            </div>
+            ${c.segundoResponsavel ? `
+              <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-slate-500 block">Segundo responsável</span>
+                  <span class="font-semibold text-slate-900">${escapeHtml(c.segundoResponsavel)}</span>
+                  <span class="text-slate-600 block">${formatPhoneDisplay(c.telefoneSegundo)}</span>
+                </div>
+                ${waNum2 ? `<a href="https://wa.me/55${waNum2}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-700 font-semibold text-[11px]">WhatsApp</a>` : ''}
+              </div>
+            ` : ''}
+            <div class="pt-2 border-t border-slate-200/70">
+              <span class="text-slate-500 block">Endereço</span>
+              <span class="font-medium text-slate-800">${escapeHtml(c.endereco)}</span>
+            </div>
+            <div class="pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-2">
+              <div><span class="text-slate-500 block">Trajeto</span><span class="font-medium text-slate-800">${escapeHtml(c.trajeto || 'Ida e volta')}</span></div>
+              <div><span class="text-slate-500 block">Turno</span><span class="font-medium text-slate-800">${escapeHtml(c.turno)}</span></div>
+            </div>
+            <div class="pt-2 border-t border-slate-200/70">
+              <span class="text-slate-500 block mb-1">Rotas vinculadas</span>
+              ${cRoutes.length === 0
+                ? '<span class="inline-flex px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold text-[11px]">Sem rota vinculada</span>'
+                : `<div class="flex flex-wrap gap-1.5">${cRoutes.map(r => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-semibold text-[11px]"><i data-lucide="route" class="w-3 h-3"></i>${escapeHtml(r.nome)}</span>`).join('')}</div>`}
+            </div>
+          </div>
+
+          ${admin ? `
+            <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs border border-slate-200/70">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dados para Contrato</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><span class="text-slate-500 block">CPF</span><span class="font-medium text-slate-800">${escapeHtml(c.cpf || 'Não informado')}</span></div>
+                <div><span class="text-slate-500 block">RG</span><span class="font-medium text-slate-800">${escapeHtml(c.rg || 'Não informado')}</span></div>
+                <div><span class="text-slate-500 block">Estado Civil</span><span class="font-medium text-slate-800">${escapeHtml(c.estadoCivil || 'Não informado')}</span></div>
+                <div><span class="text-slate-500 block">Profissão</span><span class="font-medium text-slate-800">${escapeHtml(c.profissao || 'Não informado')}</span></div>
+                <div><span class="text-slate-500 block">Nacionalidade</span><span class="font-medium text-slate-800">${escapeHtml(c.nacionalidade || 'Não informado')}</span></div>
+                <div><span class="text-slate-500 block">Status PDF</span><span class="font-medium text-slate-800">${escapeHtml(c.statusPdf || 'Pendente')}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" id="btn-edit-client" class="flex-1 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar cadastro
+              </button>
+              <button type="button" id="btn-delete-client" class="py-2.5 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `);
+
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      if (admin) {
+        const payBtn = document.getElementById('btn-register-payment');
+        if (payBtn) payBtn.addEventListener('click', () => openRegisterPaymentModal(c));
+        document.getElementById('btn-generate-pdf').addEventListener('click', async () => {
+          try {
+            const res = await apiCall('gerarContratoPdf', { clientId: c.id }, 'Gerando contrato PDF...');
+            closeModal();
+            if (res && res.pdfUrl) {
+              window.open(res.pdfUrl, '_blank', 'noopener,noreferrer');
+              showToast('Contrato PDF gerado!', 'success');
+            } else {
+              showToast('Status PDF marcado como "Gerar" na planilha!', 'success');
+            }
+            await loadBootstrap(false);
+          } catch (err) {
+            showToast(err.message, 'danger');
+          }
+        });
+        document.getElementById('btn-edit-client').addEventListener('click', () => openClientFormModal(c));
+        document.getElementById('btn-delete-client').addEventListener('click', () => openConfirmDeleteModal(
+          `Excluir "${c.aluno}"?`,
+          'Esta ação remove o cadastro da planilha e de todas as rotas.',
+          async () => {
+            try {
+              await apiCall('deleteClient', { id: c.id }, 'Excluindo cliente...');
+              closeModal();
+              await loadBootstrap(false);
+              showToast('Cliente excluído!', 'warning');
+            } catch (err) {
+              showToast(err.message, 'danger');
+            }
+          }
+        ));
+      }
+    }
+
+    function openRegisterPaymentModal(client = null) {
+      const activeClients = state.clients.filter(c => c.status === 'Ativo');
+      const selected = client || activeClients.find(c => c.statusPagamento !== 'Pago') || activeClients[0];
+      if (!selected) {
+        showToast('Nenhum aluno ativo cadastrado.', 'warning');
+        return;
+      }
+
+      openModal(`
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Registrar Pagamento</h2>
+          <button type="button" id="close-modal-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form id="payment-form" class="p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Aluno(a)</label>
+            ${client ? `
+              <input type="text" value="${escapeHtml(client.aluno)}" disabled class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-medium text-slate-700" />
+              <input type="hidden" id="pay-client-id" value="${client.id}" />
+            ` : `
+              <select id="pay-client-id" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+                ${activeClients.map(c => `<option value="${c.id}" data-valor="${c.valor}" ${c.id === selected.id ? 'selected' : ''}>${escapeHtml(c.aluno)} (${c.statusPagamento})</option>`).join('')}
+              </select>
+            `}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Valor (R$)</label>
+              <input id="pay-valor" type="number" step="0.01" min="0" required value="${selected.valor || 290}"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Data e hora (editável)</label>
+              <input id="pay-datetime" type="datetime-local" required value="${nowLocalDateTimeInput()}"
+                class="w-full px-2.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" id="cancel-pay-btn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm">Confirmar pagamento</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('cancel-pay-btn').addEventListener('click', closeModal);
+      const sel = document.getElementById('pay-client-id');
+      if (sel && sel.tagName === 'SELECT') {
+        sel.addEventListener('change', () => {
+          const opt = sel.options[sel.selectedIndex];
+          if (opt && opt.dataset.valor) document.getElementById('pay-valor').value = opt.dataset.valor;
+        });
+      }
+
+      document.getElementById('payment-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('registrarPagamento', {
+            clientId: document.getElementById('pay-client-id').value,
+            valor: parseFloat(document.getElementById('pay-valor').value) || 0,
+            dataHora: document.getElementById('pay-datetime').value
+          }, 'Registrando pagamento...');
+          closeModal();
+          await loadBootstrap(false);
+          showToast('Pagamento registrado na planilha!', 'success');
+        } catch (err) {
+          showToast(err.message, 'danger');
+        }
+      });
+    }
+
+    function openClientFormModal(existing = null) {
+      const isEdit = Boolean(existing);
+      const schools = [...new Set(state.clients.map(c => c.escola).filter(Boolean))];
+      const c = existing || {
+        aluno: '', responsavel: '', telefone: '', segundoResponsavel: '', telefoneSegundo: '',
+        endereco: '', escola: '', turno: 'Manhã', trajeto: 'Ida e volta', status: 'Ativo',
+        valor: 290, vencimento: 4, statusPagamento: 'Não Pago', cpf: '', rg: '', estadoCivil: '', profissao: '', nacionalidade: 'Brasileira', statusPdf: ''
+      };
+
+      openModal(`
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">${isEdit ? 'Editar Cliente' : 'Novo Cliente'}</h2>
+          <button type="button" id="close-modal-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form id="client-form" class="p-5 overflow-y-auto space-y-3.5 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nome completo do(a) aluno(a) *</label>
+            <input id="cf-aluno" type="text" required value="${escapeHtml(c.aluno)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-700 mb-1">Responsável *</label><input id="cf-resp" type="text" required value="${escapeHtml(c.responsavel)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Telefone *</label><input id="cf-tel" type="tel" required value="${escapeHtml(c.telefone)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Endereço *</label>
+            <input id="cf-end" type="text" required value="${escapeHtml(c.endereco)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Escola</label>
+              <input id="cf-escola" type="text" list="schools-datalist" value="${escapeHtml(c.escola)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <datalist id="schools-datalist">${schools.map(s => `<option value="${escapeHtml(s)}">`).join('')}</datalist>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Turno</label>
+              <select id="cf-turno" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                ${SHIFTS.map(s => `<option value="${s}" ${c.turno === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block font-semibold text-slate-700 mb-1">Valor (R$)</label><input id="cf-valor" type="number" step="0.01" value="${c.valor}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Venc. (dia)</label><input id="cf-venc" type="number" min="1" max="31" value="${c.vencimento}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Status</label>
+              <select id="cf-status" class="w-full px-2 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="Ativo" ${c.status === 'Ativo' ? 'selected' : ''}>Ativo</option>
+                <option value="Inativo" ${c.status === 'Inativo' ? 'selected' : ''}>Inativo</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Trajeto</label>
+              <select id="cf-trajeto" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                ${ROUTES_OPT.map(r => `<option value="${r}" ${c.trajeto === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Pagamento mês</label>
+              <select id="cf-pagto" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="Não Pago" ${c.statusPagamento === 'Não Pago' ? 'selected' : ''}>Não Pago</option>
+                <option value="Pago" ${c.statusPagamento === 'Pago' ? 'selected' : ''}>Pago</option>
+              </select>
+            </div>
+          </div>
+          <details class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <summary class="font-semibold text-slate-700 cursor-pointer">Dados contratuais e 2º responsável</summary>
+            <div class="mt-3 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="cf-cpf" type="text" placeholder="CPF" value="${escapeHtml(c.cpf)}" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white" />
+                <input id="cf-rg" type="text" placeholder="RG" value="${escapeHtml(c.rg)}" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="cf-estcivil" type="text" placeholder="Estado Civil" value="${escapeHtml(c.estadoCivil)}" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white" />
+                <input id="cf-prof" type="text" placeholder="Profissão" value="${escapeHtml(c.profissao)}" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white" />
+              </div>
+              <input id="cf-nac" type="text" placeholder="Nacionalidade" value="${escapeHtml(c.nacionalidade)}" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="cf-resp2" type="text" placeholder="2º responsável" value="${escapeHtml(c.segundoResponsavel)}" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white" />
+                <input id="cf-tel2" type="tel" placeholder="Tel. 2º resp." value="${escapeHtml(c.telefoneSegundo)}" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white" />
+              </div>
+            </div>
+          </details>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" id="cancel-cf-btn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm">${isEdit ? 'Salvar' : 'Cadastrar'}</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('cancel-cf-btn').addEventListener('click', closeModal);
+      document.getElementById('client-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const clientPayload = {
+          id: isEdit ? c.id : '',
+          aluno: document.getElementById('cf-aluno').value.trim(),
+          responsavel: document.getElementById('cf-resp').value.trim(),
+          telefone: document.getElementById('cf-tel').value.trim(),
+          endereco: document.getElementById('cf-end').value.trim(),
+          escola: document.getElementById('cf-escola').value.trim(),
+          turno: document.getElementById('cf-turno').value,
+          trajeto: document.getElementById('cf-trajeto').value,
+          status: document.getElementById('cf-status').value,
+          valor: parseFloat(document.getElementById('cf-valor').value) || 0,
+          vencimento: parseInt(document.getElementById('cf-venc').value, 10) || 4,
+          statusPagamento: document.getElementById('cf-pagto').value,
+          cpf: document.getElementById('cf-cpf').value.trim(),
+          rg: document.getElementById('cf-rg').value.trim(),
+          estadoCivil: document.getElementById('cf-estcivil').value.trim(),
+          profissao: document.getElementById('cf-prof').value.trim(),
+          nacionalidade: document.getElementById('cf-nac').value.trim(),
+          segundoResponsavel: document.getElementById('cf-resp2').value.trim(),
+          telefoneSegundo: document.getElementById('cf-tel2').value.trim(),
+          statusPdf: c.statusPdf || ''
+        };
+        try {
+          await apiCall('saveClient', { client: clientPayload }, 'Salvando aluno...');
+          closeModal();
+          await loadBootstrap(false);
+          showToast(isEdit ? 'Cadastro atualizado!' : 'Aluno cadastrado!', 'success');
+        } catch (err) {
+          showToast(err.message, 'danger');
+        }
+      });
+    }
+
+    function openConfirmDeleteModal(title, description, onConfirm) {
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">${escapeHtml(title)}</h3>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(description)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancel-del-btn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Cancelar</button>
+            <button type="button" id="confirm-del-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Sim, excluir</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('cancel-del-btn').addEventListener('click', closeModal);
+      document.getElementById('confirm-del-btn').addEventListener('click', onConfirm);
+    }
+
+    // =========================================================================
+    // VIEW 2: ROTAS (com chamada, ordem de embarque e múltiplas rotas por aluno)
+    // =========================================================================
+    function renderRotasView() {
+      const admin = isAdmin();
+
+      if (state.selectedRouteId) {
+        const route = state.routes.find(r => r.id === state.selectedRouteId);
+        if (!route) {
+          state.selectedRouteId = null;
+          return renderRotasView();
+        }
+        const students = route.studentIds.map(id => state.clients.find(c => c.id === id)).filter(Boolean);
+        const checkedCount = students.filter(c => isStudentCheckedInRoute(route.id, c.id)).length;
+        const pct = students.length > 0 ? Math.round((checkedCount / students.length) * 100) : 0;
+
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="btn-back-routes" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Todas as rotas
+            </button>
+            ${admin ? `
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-edit-route" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1.5 rounded-xl">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar
+                </button>
+                <button type="button" id="btn-delete-route" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1.5 rounded-xl">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Apagar
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/25 text-blue-200 text-[10px] font-semibold">
+                  <i data-lucide="clock" class="w-3 h-3"></i> ${escapeHtml(route.turno || 'Geral')}
+                </span>
+                <h2 class="text-base font-bold mt-1.5 leading-snug">${escapeHtml(route.nome)}</h2>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-xl bg-white/10 text-xs font-bold">${checkedCount}/${students.length}</span>
+            </div>
+            ${students.length > 0 ? `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-slate-300">Chamada: <strong class="text-white">${checkedCount} de ${students.length}</strong> marcado(s)</span>
+                  ${checkedCount > 0 ? `
+                    <button type="button" id="btn-clear-attendance" class="text-amber-300 hover:text-amber-200 font-semibold inline-flex items-center gap-1">
+                      <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Limpar chamada
+                    </button>
+                  ` : `<span class="text-slate-400">${pct}%</span>`}
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                  <div class="h-full bg-emerald-400 rounded-full transition-all duration-200" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 px-0.5">
+            <span>Toque na caixinha para fazer chamada</span>
+            <span>Setas reordenam</span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${students.length === 0 ? `
+              <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+                <p class="text-sm font-semibold text-slate-700">Nenhum aluno nesta rota</p>
+                <p class="text-xs text-slate-500 mt-1">Toque no botão no canto inferior direito para adicionar alunos.</p>
+              </div>
+            ` : students.map((c, idx) => {
+              const waNum = sanitizePhone(c.telefone);
+              const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.endereco)}`;
+              const checked = isStudentCheckedInRoute(route.id, c.id);
+              return `
+                <div class="rounded-2xl p-3.5 border shadow-sm space-y-2.5 transition-colors ${checked ? 'bg-emerald-50/75 border-emerald-300' : 'bg-white border-slate-200/90'}">
+                  <div class="flex items-start justify-between gap-2">
+                    <label class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer select-none">
+                      <input type="checkbox" class="route-attendance-chk mt-1 w-5 h-5 rounded-md accent-emerald-600 shrink-0 cursor-pointer" data-client-id="${c.id}" ${checked ? 'checked' : ''} />
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${checked ? 'bg-emerald-200/80 text-emerald-800' : 'bg-blue-50 text-blue-700'} shrink-0">#${idx + 1}</span>
+                          <p class="text-sm font-bold truncate ${checked ? 'line-through text-emerald-900/70' : 'text-slate-900'}">${escapeHtml(c.aluno)}</p>
+                        </div>
+                        <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(c.escola)} • ${escapeHtml(c.turno)}</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5 line-clamp-1">${escapeHtml(c.endereco)}</p>
+                      </div>
+                    </label>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" class="move-up-btn p-1.5 rounded-lg bg-slate-100 text-slate-600 disabled:opacity-30" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>
+                        <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" class="move-down-btn p-1.5 rounded-lg bg-slate-100 text-slate-600 disabled:opacity-30" data-idx="${idx}" ${idx === students.length - 1 ? 'disabled' : ''}>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" class="remove-from-route-btn p-1.5 rounded-lg bg-rose-50 text-rose-600" data-client-id="${c.id}">
+                        <i data-lucide="user-minus" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
+                    <a href="https://wa.me/55${waNum}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold flex items-center justify-center gap-1">
+                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+                    </a>
+                    <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center justify-center gap-1">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Mapa
+                    </a>
+                    <button type="button" class="open-route-student-btn py-1.5 px-2.5 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-semibold" data-client-id="${c.id}">Ficha</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      const totalAlocados = new Set(state.routes.flatMap(r => r.studentIds)).size;
+      return `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <p class="text-[11px] text-slate-500 font-medium">Rotas criadas</p>
+            <p class="text-xl font-bold text-slate-900 mt-0.5">${state.routes.length}</p>
+          </div>
+          <div class="bg-blue-50/80 rounded-2xl p-3.5 border border-blue-200/70 shadow-sm">
+            <p class="text-[11px] text-blue-700 font-medium">Alunos em rotas</p>
+            <p class="text-xl font-bold text-blue-700 mt-0.5">${totalAlocados}</p>
+          </div>
+        </div>
+        ${renderUnassignedWarningBanner()}
+        <div class="flex items-center justify-between text-xs text-slate-500 px-0.5">
+          <span>Suas rotas</span>
+          <span>${admin ? 'Toque em + para criar nova rota' : 'Toque para fazer chamada ou editar alunos'}</span>
+        </div>
+        <div class="space-y-2.5">
+          ${state.routes.length === 0 ? `
+            <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 text-xs text-slate-500">
+              ${admin ? 'Nenhuma rota criada. Toque no botão + para criar a primeira.' : 'Nenhuma rota criada pelo administrador ainda.'}
+            </div>
+          ` : state.routes.map(r => {
+            const count = r.studentIds.filter(id => state.clients.some(c => c.id === id)).length;
+            return `
+              <div class="route-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:border-blue-300 cursor-pointer flex items-center justify-between gap-3" data-route-id="${r.id}">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="route" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(r.nome)}</h3>
+                    <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500">
+                      <span class="font-medium text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded-md">${escapeHtml(r.turno || 'Geral')}</span>
+                      <span>${count} aluno(s)</span>
+                    </div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300 shrink-0"></i>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    async function persistRouteStudents(route) {
+      try {
+        await apiCall('updateRouteStudents', { routeId: route.id, studentIds: route.studentIds }, 'Atualizando rota...');
+      } catch (err) {
+        showToast(err.message, 'danger');
+        await loadBootstrap(false);
+      }
+    }
+
+    function bindRotasEvents() {
+      const admin = isAdmin();
+      if (state.selectedRouteId) {
+        const route = state.routes.find(r => r.id === state.selectedRouteId);
+        if (!route) return;
+
+        document.getElementById('btn-back-routes').addEventListener('click', () => { state.selectedRouteId = null; renderApp(); });
+        const clearBtn = document.getElementById('btn-clear-attendance');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => { clearRouteAttendance(route.id); renderApp(); showToast('Chamada limpa!', 'info'); });
+        }
+        document.querySelectorAll('.route-attendance-chk').forEach(chk => {
+          chk.addEventListener('change', () => { toggleStudentAttendance(route.id, chk.dataset.clientId); renderApp(); });
+        });
+
+        if (admin) {
+          document.getElementById('btn-edit-route').addEventListener('click', () => openRouteFormModal(route));
+          document.getElementById('btn-delete-route').addEventListener('click', () => openConfirmDeleteModal(
+            `Apagar rota "${route.nome}"?`,
+            'Os alunos continuam cadastrados normalmente em Clientes.',
+            async () => {
+              try {
+                await apiCall('deleteRoute', { id: route.id }, 'Apagando rota...');
+                state.selectedRouteId = null;
+                closeModal();
+                await loadBootstrap(false);
+                showToast('Rota apagada!', 'warning');
+              } catch (err) { showToast(err.message, 'danger'); }
+            }
+          ));
+        }
+
+        document.querySelectorAll('.move-up-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const idx = parseInt(btn.dataset.idx, 10);
+            if (idx > 0) {
+              [route.studentIds[idx - 1], route.studentIds[idx]] = [route.studentIds[idx], route.studentIds[idx - 1]];
+              renderApp();
+              await persistRouteStudents(route);
+            }
+          });
+        });
+
+        document.querySelectorAll('.move-down-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const idx = parseInt(btn.dataset.idx, 10);
+            if (idx < route.studentIds.length - 1) {
+              [route.studentIds[idx], route.studentIds[idx + 1]] = [route.studentIds[idx + 1], route.studentIds[idx]];
+              renderApp();
+              await persistRouteStudents(route);
+            }
+          });
+        });
+
+        document.querySelectorAll('.remove-from-route-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const cid = btn.dataset.clientId;
+            route.studentIds = route.studentIds.filter(id => id !== cid);
+            renderApp();
+            await persistRouteStudents(route);
+            showToast('Aluno removido da rota.', 'info');
+          });
+        });
+
+        document.querySelectorAll('.open-route-student-btn').forEach(btn => {
+          btn.addEventListener('click', () => openClientDetailModal(btn.dataset.clientId));
+        });
+        return;
+      }
+
+      document.querySelectorAll('.route-card').forEach(card => {
+        card.addEventListener('click', () => { state.selectedRouteId = card.dataset.routeId; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      });
+    }
+
+    function openRouteFormModal(existing = null) {
+      if (!isAdmin()) return;
+      const isEdit = Boolean(existing);
+      const r = existing || { id: '', nome: '', turno: 'Manhã', studentIds: [] };
+
+      openModal(`
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">${isEdit ? 'Editar Rota' : 'Nova Rota'}</h2>
+          <button type="button" id="close-modal-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form id="route-form" class="p-5 space-y-3.5 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nome da rota *</label>
+            <input id="rf-nome" type="text" required value="${escapeHtml(r.nome)}" placeholder="Ex.: Rota Manhã (Ida)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Turno de referência</label>
+            <select id="rf-turno" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Manhã" ${r.turno === 'Manhã' ? 'selected' : ''}>Manhã</option>
+              <option value="Tarde" ${r.turno === 'Tarde' ? 'selected' : ''}>Tarde</option>
+              <option value="Integral" ${r.turno === 'Integral' ? 'selected' : ''}>Integral</option>
+              <option value="Geral" ${r.turno === 'Geral' ? 'selected' : ''}>Geral</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" id="cancel-rf-btn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-semibold shadow-sm">${isEdit ? 'Salvar' : 'Criar rota'}</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('cancel-rf-btn').addEventListener('click', closeModal);
+      document.getElementById('route-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await apiCall('saveRoute', {
+            route: { id: r.id, nome: document.getElementById('rf-nome').value.trim(), turno: document.getElementById('rf-turno').value, studentIds: r.studentIds }
+          }, 'Salvando rota...');
+          closeModal();
+          await loadBootstrap(false);
+          if (!isEdit && res && res.id) {
+            state.selectedRouteId = res.id;
+            renderApp();
+          }
+          showToast(isEdit ? 'Rota atualizada!' : 'Rota criada!', 'success');
+        } catch (err) { showToast(err.message, 'danger'); }
+      });
+    }
+
+    function openAddStudentToRouteModal(route) {
+      const available = state.clients.filter(c => c.status === 'Ativo' && !route.studentIds.includes(c.id));
+      openModal(`
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+          <div class="min-w-0">
+            <h2 class="text-base font-bold text-slate-900">Adicionar aluno à rota</h2>
+            <p class="text-xs text-slate-500 truncate">${escapeHtml(route.nome)}</p>
+          </div>
+          <button type="button" id="close-modal-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-3">
+          ${available.length === 0 ? `<div class="text-center py-6 text-xs text-slate-500">Todos os alunos ativos já estão nesta rota.</div>` : `
+            <input id="route-add-search" type="search" placeholder="Filtrar aluno disponível..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+            <div class="space-y-2 max-h-72 overflow-y-auto">
+              ${available.map(c => {
+                const otherRoutes = getClientRoutes(c.id);
+                return `
+                  <button type="button" class="pick-student-btn w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200/80 flex items-center justify-between gap-2" data-client-id="${c.id}" data-search="${escapeHtml((c.aluno + ' ' + c.escola + ' ' + c.turno).toLowerCase())}">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(c.aluno)}</p>
+                      <p class="text-[11px] text-slate-500 truncate">${escapeHtml(c.escola)} • ${escapeHtml(c.turno)}</p>
+                      ${otherRoutes.length > 0 ? `<p class="text-[10px] text-blue-600 font-medium truncate mt-0.5">Também em: ${escapeHtml(otherRoutes.map(r => r.nome).join(', '))}</p>` : ''}
+                    </div>
+                    <span class="shrink-0 w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `);
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      const s = document.getElementById('route-add-search');
+      if (s) s.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('.pick-student-btn').forEach(b => b.classList.toggle('hidden', Boolean(q) && !b.dataset.search.includes(q)));
+      });
+      document.querySelectorAll('.pick-student-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const cid = btn.dataset.clientId;
+          if (!route.studentIds.includes(cid)) route.studentIds.push(cid);
+          closeModal();
+          renderApp();
+          await persistRouteStudents(route);
+          showToast('Aluno adicionado à rota!', 'success');
+        });
+      });
+    }
+
+    function openUnassignedClientsModal() {
+      if (!isAdmin()) return;
+      const unassigned = getUnassignedActiveClients();
+      if (unassigned.length === 0) { closeModal(); renderApp(); return; }
+
+      openModal(`
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <h2 class="text-base font-bold text-slate-900 truncate">Alunos sem rota (${unassigned.length})</h2>
+              <p class="text-xs text-slate-500">Escolha uma rota para alocar cada aluno</p>
+            </div>
+          </div>
+          <button type="button" id="close-modal-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-3">
+          ${state.routes.length === 0 ? `
+            <div class="text-center py-6 space-y-3">
+              <p class="text-xs text-slate-600">Você ainda não criou nenhuma rota.</p>
+              <button type="button" id="btn-create-first-route" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">Criar primeira rota</button>
+            </div>
+          ` : unassigned.map(c => `
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2.5">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(c.aluno)}</p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(c.escola)} • ${escapeHtml(c.turno)}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select class="alloc-route-select flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700" data-client-id="${c.id}">
+                  ${state.routes.map(r => `<option value="${r.id}" ${r.turno === c.turno ? 'selected' : ''}>${escapeHtml(r.nome)}</option>`).join('')}
+                </select>
+                <button type="button" class="alloc-student-btn shrink-0 px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold" data-client-id="${c.id}">Alocar</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      const cf = document.getElementById('btn-create-first-route');
+      if (cf) cf.addEventListener('click', () => openRouteFormModal());
+
+      document.querySelectorAll('.alloc-student-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const cid = btn.dataset.clientId;
+          const sel = document.querySelector(`.alloc-route-select[data-client-id="${cid}"]`);
+          const route = sel && state.routes.find(r => r.id === sel.value);
+          if (!route) return;
+          if (!route.studentIds.includes(cid)) route.studentIds.push(cid);
+          await persistRouteStudents(route);
+          renderApp();
+          if (getUnassignedActiveClients().length > 0) openUnassignedClientsModal();
+          else closeModal();
+          showToast(`Alocado em "${route.nome}"!`, 'success');
+        });
+      });
+    }
+
+    // =========================================================================
+    // VIEW 3: PAGAMENTOS (Admin)
+    // =========================================================================
+    function renderPagamentosView() {
+      const months = [...new Set(state.payments.map(p => getMonthKeyFromISO(p.dataHora)).filter(Boolean))].reverse();
+      const q = state.filters.paymentSearch.trim().toLowerCase();
+      const filtered = state.payments.filter(p => {
+        if (state.filters.paymentMonth !== 'Todos' && getMonthKeyFromISO(p.dataHora) !== state.filters.paymentMonth) return false;
+        if (q && !p.nome.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => String(b.dataHora).localeCompare(String(a.dataHora)));
+      const totalVal = filtered.reduce((s, p) => s + Number(p.valor), 0);
+
+      return `
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-md">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-emerald-100 font-medium">Recebido (${escapeHtml(state.filters.paymentMonth)})</p>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold">${filtered.length} pagamento(s)</span>
+          </div>
+          <p class="text-2xl font-bold mt-1">${formatBRL(totalVal)}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="pay-search-input" type="search" value="${escapeHtml(state.filters.paymentSearch)}" placeholder="Filtrar por aluno..."
+              class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <select id="pay-month-select" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700">
+            <option value="Todos" ${state.filters.paymentMonth === 'Todos' ? 'selected' : ''}>Todos meses</option>
+            ${months.map(m => `<option value="${m}" ${state.filters.paymentMonth === m ? 'selected' : ''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <div class="space-y-2">
+          ${filtered.length === 0 ? `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 text-xs text-slate-500">Nenhum pagamento encontrado.</div>` : filtered.map(p => `
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(p.nome)}</p>
+                  <p class="text-[11px] text-slate-500">${formatDateTimeBR(p.dataHora)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-bold text-emerald-700">${formatBRL(p.valor)}</span>
+                <button type="button" class="del-payment-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" data-pay-id="${p.id}">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function bindPagamentosEvents() {
+      const s = document.getElementById('pay-search-input');
+      if (s) s.addEventListener('input', (e) => {
+        state.filters.paymentSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderApp();
+        const ni = document.getElementById('pay-search-input');
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      });
+      const m = document.getElementById('pay-month-select');
+      if (m) m.addEventListener('change', (e) => { state.filters.paymentMonth = e.target.value; renderApp(); });
+      document.querySelectorAll('.del-payment-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.payments.find(x => x.id === btn.dataset.payId);
+          if (!item) return;
+          openConfirmDeleteModal('Estornar pagamento?', `Remover pagamento de ${item.nome} (${formatBRL(item.valor)})?`, async () => {
+            try {
+              await apiCall('deletePayment', { id: item.id }, 'Removendo pagamento...');
+              closeModal();
+              await loadBootstrap(false);
+              showToast('Pagamento removido!', 'warning');
+            } catch (err) { showToast(err.message, 'danger'); }
+          });
+        });
+      });
+    }
+
+    // =========================================================================
+    // VIEW 4: DESPESAS (Admin)
+    // =========================================================================
+    function renderDespesasView() {
+      const months = [...new Set(state.expenses.map(e => getMonthKeyFromISO(e.data)).filter(Boolean))].reverse();
+      const q = state.filters.expenseSearch.trim().toLowerCase();
+      const filtered = state.expenses.filter(e => {
+        if (state.filters.expenseMonth !== 'Todos' && getMonthKeyFromISO(e.data) !== state.filters.expenseMonth) return false;
+        if (state.filters.expenseRef !== 'Todas' && e.referenteA !== state.filters.expenseRef) return false;
+        if (q && !e.descricao.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => String(b.data).localeCompare(String(a.data)));
+      const totalVal = filtered.reduce((s, e) => s + Number(e.valor), 0);
+
+      const refColor = (ref) => ref === 'Carro' ? 'bg-blue-100 text-blue-700' : ref === 'Casa' ? 'bg-purple-100 text-purple-700' : ref === 'Roça' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700';
+
+      return `
+        <div class="bg-gradient-to-br from-rose-600 to-orange-600 rounded-2xl p-4 text-white shadow-md">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-rose-100 font-medium">Despesas (${escapeHtml(state.filters.expenseMonth)})</p>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold">${filtered.length} registro(s)</span>
+          </div>
+          <p class="text-2xl font-bold mt-1">${formatBRL(totalVal)}</p>
+        </div>
+        <div class="space-y-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="exp-search-input" type="search" value="${escapeHtml(state.filters.expenseSearch)}" placeholder="Buscar descrição..."
+              class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="exp-month-select" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+              <option value="Todos" ${state.filters.expenseMonth === 'Todos' ? 'selected' : ''}>Todos meses</option>
+              ${months.map(m => `<option value="${m}" ${state.filters.expenseMonth === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+            <select id="exp-ref-select" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+              <option value="Todas" ${state.filters.expenseRef === 'Todas' ? 'selected' : ''}>Ref.: Todas</option>
+              ${EXPENSE_REFS.map(r => `<option value="${r}" ${state.filters.expenseRef === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${filtered.length === 0 ? `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 text-xs text-slate-500">Nenhuma despesa encontrada.</div>` : filtered.map(e => `
+            <div class="expense-card bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm hover:border-blue-300 cursor-pointer flex items-center justify-between gap-3" data-exp-id="${e.id}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${refColor(e.referenteA)}">${escapeHtml(e.referenteA)}</span>
+                  <span class="text-[11px] text-slate-400">${formatDateBR(e.data)}</span>
+                </div>
+                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(e.descricao)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-sm font-bold text-rose-600">${formatBRL(e.valor)}</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function bindDespesasEvents() {
+      const s = document.getElementById('exp-search-input');
+      if (s) s.addEventListener('input', (e) => {
+        state.filters.expenseSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderApp();
+        const ni = document.getElementById('exp-search-input');
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      });
+      const m = document.getElementById('exp-month-select');
+      if (m) m.addEventListener('change', (e) => { state.filters.expenseMonth = e.target.value; renderApp(); });
+      const r = document.getElementById('exp-ref-select');
+      if (r) r.addEventListener('change', (e) => { state.filters.expenseRef = e.target.value; renderApp(); });
+      document.querySelectorAll('.expense-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const item = state.expenses.find(x => x.id === card.dataset.expId);
+          if (item) openExpenseFormModal(item);
+        });
+      });
+    }
+
+    function openExpenseFormModal(existing = null) {
+      const isEdit = Boolean(existing);
+      const e = existing || { id: '', data: todayLocalDateInput(), descricao: '', valor: '', tipo: 'Despesa', referenteA: 'Carro' };
+
+      openModal(`
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">${isEdit ? 'Editar Despesa' : 'Nova Despesa'}</h2>
+          <button type="button" id="close-modal-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form id="expense-form" class="p-5 space-y-3.5 text-xs">
+          <div><label class="block font-semibold text-slate-700 mb-1">Descrição *</label><input id="ef-desc" type="text" required value="${escapeHtml(e.descricao)}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-700 mb-1">Valor (R$) *</label><input id="ef-valor" type="number" step="0.01" min="0" required value="${e.valor}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" /></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Data *</label><input id="ef-data" type="date" required value="${e.data}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Referente a</label>
+            <select id="ef-ref" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              ${EXPENSE_REFS.map(r => `<option value="${r}" ${e.referenteA === r ? 'selected' : ''}>${r}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            ${isEdit ? `<button type="button" id="del-exp-btn" class="py-2.5 px-3.5 rounded-xl bg-rose-50 text-rose-700 font-semibold">Excluir</button>` : ''}
+            <button type="button" id="cancel-ef-btn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-semibold shadow-sm">${isEdit ? 'Salvar' : 'Lançar'}</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('cancel-ef-btn').addEventListener('click', closeModal);
+      const delBtn = document.getElementById('del-exp-btn');
+      if (delBtn) delBtn.addEventListener('click', () => {
+        openConfirmDeleteModal('Excluir despesa?', `Remover "${e.descricao}" (${formatBRL(e.valor)})?`, async () => {
+          try {
+            await apiCall('deleteExpense', { id: e.id }, 'Excluindo despesa...');
+            closeModal();
+            await loadBootstrap(false);
+            showToast('Despesa excluída!', 'warning');
+          } catch (err) { showToast(err.message, 'danger'); }
+        });
+      });
+
+      document.getElementById('expense-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          await apiCall('saveExpense', {
+            expense: {
+              id: e.id,
+              descricao: document.getElementById('ef-desc').value.trim(),
+              valor: parseFloat(document.getElementById('ef-valor').value) || 0,
+              data: document.getElementById('ef-data').value,
+              tipo: 'Despesa',
+              referenteA: document.getElementById('ef-ref').value
+            }
+          }, 'Salvando despesa...');
+          closeModal();
+          await loadBootstrap(false);
+          showToast(isEdit ? 'Despesa atualizada!' : 'Despesa lançada!', 'success');
+        } catch (err) { showToast(err.message, 'danger'); }
+      });
+    }
+
+    // =========================================================================
+    // VIEW 5: FATURAMENTO (Admin)
+    // =========================================================================
+    function renderFaturamentoView() {
+      const sorted = [...state.billing].reverse();
+      const totalFat = state.billing.reduce((s, b) => s + b.faturamento, 0);
+      const totalLucro = state.billing.reduce((s, b) => s + (b.faturamento - b.despesas), 0);
+
+      return `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[11px] text-slate-300">Faturamento acumulado</p>
+            <p class="text-lg font-bold mt-0.5">${formatBRL(totalFat)}</p>
+          </div>
+          <div class="bg-emerald-600 text-white rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[11px] text-emerald-100">Lucro Líquido acumulado</p>
+            <p class="text-lg font-bold mt-0.5">${formatBRL(totalLucro)}</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm">
+          <p class="text-xs font-bold text-slate-800 mb-2">Evolução Mensal (Faturamento x Despesas)</p>
+          <div class="relative h-52 w-full"><canvas id="billing-chart"></canvas></div>
+        </div>
+        <div class="space-y-2.5">
+          ${sorted.map(b => {
+            const lucro = b.faturamento - b.despesas;
+            const margem = b.faturamento > 0 ? (lucro / b.faturamento) * 100 : 0;
+            return `
+              <div class="billing-card bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm hover:border-blue-300 cursor-pointer flex items-center justify-between gap-3" data-mes="${escapeHtml(b.mes)}">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-slate-900">${escapeHtml(b.mes)}</span>
+                    <span class="text-[11px] text-slate-500">${b.contagem} pagantes</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Fat.: <strong class="text-slate-800">${formatBRL(b.faturamento)}</strong> • Desp.: ${formatBRL(b.despesas)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm font-bold ${lucro >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatBRL(lucro)}</p>
+                  <p class="text-[11px] font-medium text-slate-500">${margem.toFixed(1)}% margem</p>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function bindFaturamentoEvents() {
+      const ctx = document.getElementById('billing-chart');
+      if (ctx && typeof Chart !== 'undefined') {
+        if (billingChartInstance) { billingChartInstance.destroy(); billingChartInstance = null; }
+        const recent = state.billing.slice(-6);
+        billingChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: recent.map(b => b.mes),
+            datasets: [
+              { label: 'Faturamento', data: recent.map(b => b.faturamento), backgroundColor: '#2563eb', borderRadius: 6 },
+              { label: 'Despesas', data: recent.map(b => b.despesas), backgroundColor: '#f43f5e', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, ticks: { font: { size: 10 }, callback: v => 'R$ ' + (v / 1000).toFixed(0) + 'k' } },
+              x: { ticks: { font: { size: 10 } } }
             }
           }
         });
       }
+      document.querySelectorAll('.billing-card').forEach(card => {
+        card.addEventListener('click', () => openBillingDetailModal(card.dataset.mes));
+      });
+    }
 
-      async function sendToGoogleSheets(payload, successMessage) {
-        if (state.submitting) return;
-        el('submit-error').classList.add('hidden');
+    function openBillingDetailModal(mes) {
+      const b = state.billing.find(x => x.mes === mes);
+      if (!b) return;
+      const lucro = b.faturamento - b.despesas;
+      const ticket = b.contagem > 0 ? b.faturamento / b.contagem : 0;
+      const margem = b.faturamento > 0 ? (lucro / b.faturamento) * 100 : 0;
+      const pctRetirada = lucro > 0 ? (b.retiradaCaixa / lucro) * 100 : 0;
 
-        const isConfigured = APPS_SCRIPT_URL.startsWith('https://script.google.com/');
-        if (!isConfigured) {
-          el('success-desc').textContent = successMessage;
-          el('demo-notice').classList.remove('hidden');
-          showStep('step-success', 'Concluído', 100);
-          return;
-        }
+      openModal(`
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Fechamento • ${escapeHtml(b.mes)}</h2>
+            <p class="text-xs text-slate-500">Resumo consolidado de RegistroFaturamento</p>
+          </div>
+          <button type="button" id="close-modal-btn" class="p-1.5 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-5 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-blue-50 rounded-2xl p-3.5 border border-blue-100"><p class="text-[11px] text-blue-700 font-medium">Faturamento</p><p class="text-lg font-bold text-slate-900 mt-0.5">${formatBRL(b.faturamento)}</p></div>
+            <div class="bg-rose-50 rounded-2xl p-3.5 border border-rose-100"><p class="text-[11px] text-rose-700 font-medium">Despesas</p><p class="text-lg font-bold text-rose-700 mt-0.5">${formatBRL(b.despesas)}</p></div>
+            <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 col-span-2 flex items-center justify-between">
+              <div><p class="text-[11px] text-emerald-700 font-medium">Lucro Líquido</p><p class="text-xl font-bold text-emerald-800 mt-0.5">${formatBRL(lucro)}</p></div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">${margem.toFixed(1)}% margem</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 divide-y divide-slate-200/70 text-xs">
+            <div class="py-2 flex justify-between"><span class="text-slate-500">Quantidade de pagantes</span><strong class="text-slate-900">${b.contagem} alunos</strong></div>
+            <div class="py-2 flex justify-between"><span class="text-slate-500">Ticket médio</span><strong class="text-slate-900">${formatBRL(ticket)}</strong></div>
+            <div class="py-2 flex justify-between"><span class="text-slate-500">Retirada para caixa</span><strong class="text-slate-900">${formatBRL(b.retiradaCaixa)}</strong></div>
+            <div class="py-2 flex justify-between"><span class="text-slate-500">% retirada sobre o lucro</span><strong class="text-slate-900">${pctRetirada.toFixed(1)}%</strong></div>
+          </div>
+          <button type="button" id="close-bill-btn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Fechar</button>
+        </div>
+      `);
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('close-bill-btn').addEventListener('click', closeModal);
+    }
 
-        setSubmitting(true);
-        try {
-          await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          el('success-desc').textContent = successMessage;
-          el('demo-notice').classList.add('hidden');
-          showStep('step-success', 'Concluído', 100);
-        } catch (err) {
-          el('submit-error').classList.remove('hidden');
-        } finally {
-          setSubmitting(false);
-        }
+    // =========================================================================
+    // VIEW 6: OUTROS GASTOS (Admin)
+    // =========================================================================
+    function renderOutrosView() {
+      const sorted = [...state.otherExpenses].reverse();
+      const totalCasa = state.otherExpenses.reduce((s, o) => s + o.casa, 0);
+      const totalRoca = state.otherExpenses.reduce((s, o) => s + o.roca, 0);
+
+      return `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-purple-600 text-white rounded-2xl p-3.5 shadow-sm"><p class="text-[11px] text-purple-100">Despesas Casa</p><p class="text-lg font-bold mt-0.5">${formatBRL(totalCasa)}</p></div>
+          <div class="bg-amber-600 text-white rounded-2xl p-3.5 shadow-sm"><p class="text-[11px] text-amber-100">Despesas Roça</p><p class="text-lg font-bold mt-0.5">${formatBRL(totalRoca)}</p></div>
+        </div>
+        <div class="space-y-2.5">
+          ${sorted.map(o => {
+            const total = o.casa + o.roca;
+            const casaPct = total > 0 ? Math.round((o.casa / total) * 100) : 50;
+            return `
+              <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between"><span class="text-sm font-bold text-slate-900">${escapeHtml(o.mes)}</span><span class="text-sm font-bold text-slate-800">${formatBRL(total)}</span></div>
+                <div class="w-full h-2 rounded-full bg-amber-200 overflow-hidden flex"><div class="bg-purple-600 h-full" style="width: ${casaPct}%"></div></div>
+                <div class="flex items-center justify-between text-xs"><span class="text-purple-700 font-medium">Casa: ${formatBRL(o.casa)}</span><span class="text-amber-700 font-medium">Roça: ${formatBRL(o.roca)}</span></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER & INIT
+    // =========================================================================
+    function renderApp() {
+      renderHeaderAndNav();
+      const main = document.getElementById('app-main');
+      if (state.activeTab === 'clientes') { main.innerHTML = renderClientesView(); bindClientesEvents(); }
+      else if (state.activeTab === 'rotas') { main.innerHTML = renderRotasView(); bindRotasEvents(); }
+      else if (state.activeTab === 'pagamentos') { main.innerHTML = renderPagamentosView(); bindPagamentosEvents(); }
+      else if (state.activeTab === 'despesas') { main.innerHTML = renderDespesasView(); bindDespesasEvents(); }
+      else if (state.activeTab === 'faturamento') { main.innerHTML = renderFaturamentoView(); bindFaturamentoEvents(); }
+      else if (state.activeTab === 'outros') { main.innerHTML = renderOutrosView(); }
+
+      document.querySelectorAll('.unassigned-warning-btn').forEach(btn => btn.addEventListener('click', openUnassignedClientsModal));
+      lucide.createIcons();
+    }
+
+    document.getElementById('btn-refresh').addEventListener('click', () => loadBootstrap(true).catch(err => showToast(err.message, 'danger')));
+    document.getElementById('btn-logout').addEventListener('click', () => logout(''));
+    document.getElementById('fab-btn').addEventListener('click', () => {
+      if (state.activeTab === 'rotas' && state.selectedRouteId) {
+        const route = state.routes.find(r => r.id === state.selectedRouteId);
+        if (route) openAddStudentToRouteModal(route);
+        return;
       }
+      if (!isAdmin()) return;
+      if (state.activeTab === 'clientes') openClientFormModal();
+      else if (state.activeTab === 'rotas') openRouteFormModal();
+      else if (state.activeTab === 'pagamentos') openRegisterPaymentModal();
+      else if (state.activeTab === 'despesas' || state.activeTab === 'outros') openExpenseFormModal();
+    });
 
-      // Decision selection
-      document.querySelectorAll('#decision-options button').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.decision = btn.dataset.decision;
-          el('err-decision').classList.add('hidden');
-          document.querySelectorAll('#decision-options button').forEach((b) => {
-            const selected = b === btn;
-            b.classList.toggle('selected', selected);
-            const dot = b.querySelector('.radio-dot');
-            dot.classList.toggle('border-amber-600', selected);
-            dot.classList.toggle('bg-amber-500', selected);
-            dot.classList.toggle('border-slate-300', !selected);
-          });
-        });
-      });
-
-      // Step 1 Next
-      el('btn-step1-next').addEventListener('click', () => {
-        const student = el('student-name').value.trim();
-        let valid = true;
-        if (!student) { el('err-student').classList.remove('hidden'); valid = false; } else { el('err-student').classList.add('hidden'); }
-        if (!state.decision) { el('err-decision').classList.remove('hidden'); valid = false; } else { el('err-decision').classList.add('hidden'); }
-        if (!valid) return;
-
-        if (state.decision === 'sim') {
-          showStep('step-2-sim', 'Etapa 2 de 3 — Escola e turno', 66);
-        } else if (state.decision === 'indeciso') {
-          showStep('step-2-indeciso', 'Etapa 2 de 2 — Aviso de prazo', 90);
-        } else {
-          showStep('step-2-nao', 'Etapa 2 de 2 — Encerramento', 90);
-        }
-      });
-
-      // Back buttons
-      document.querySelectorAll('[data-back]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.back;
-          if (target === '1') {
-            showStep('step-1', 'Etapa 1 de 3 — Identificação', 33);
-          } else if (target === '2-sim') {
-            showStep('step-2-sim', 'Etapa 2 de 3 — Escola e turno', 66);
-          }
-        });
-      });
-
-      // Same data selection
-      document.querySelectorAll('#same-data-options button').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.sameData = btn.dataset.same;
-          el('err-same').classList.add('hidden');
-          document.querySelectorAll('#same-data-options button').forEach((b) => {
-            b.classList.toggle('selected', b === btn);
-          });
-          el('changes-panel').classList.toggle('hidden', state.sameData !== 'com_alteracao');
-        });
-      });
-
-      // Change chips
-      document.querySelectorAll('#change-toggles button').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const key = chip.dataset.change;
-          if (state.changes.has(key)) {
-            state.changes.delete(key);
-            chip.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-600');
-            chip.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
-            el('field-' + key).classList.add('hidden');
-          } else {
-            state.changes.add(key);
-            chip.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-600');
-            chip.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
-            el('field-' + key).classList.remove('hidden');
-          }
-          el('err-changes').classList.add('hidden');
-          el('err-change-fields').classList.add('hidden');
-        });
-      });
-
-      // Step 2 SIM Next
-      el('btn-step2-sim-next').addEventListener('click', () => {
-        if (!state.sameData) {
-          el('err-same').classList.remove('hidden');
-          return;
-        }
-        if (state.sameData === 'com_alteracao') {
-          if (state.changes.size === 0) {
-            el('err-changes').classList.remove('hidden');
-            return;
-          }
-          if ((state.changes.has('escola') && !el('new-school').value.trim()) ||
-              (state.changes.has('turno') && !el('new-shift').value)) {
-            el('err-change-fields').classList.remove('hidden');
-            return;
-          }
-          el('err-change-fields').classList.add('hidden');
-        }
-
-        const student = el('student-name').value.trim();
-        let detail = 'na mesma escola e no mesmo turno';
-        if (state.sameData === 'com_alteracao') {
-          const parts = [];
-          if (state.changes.has('escola')) parts.push('nova escola: ' + el('new-school').value.trim());
-          if (state.changes.has('turno')) parts.push('novo turno: ' + el('new-shift').value);
-          detail = 'com alterações (' + parts.join(' • ') + ')';
-        }
-        el('summary-text').textContent = student + ' — Renovação para 2027 ' + detail + '.';
-        showStep('step-3-sim', 'Etapa 3 de 3 — Confirmação', 100);
-      });
-
-      // Submit SIM
-      el('btn-submit-sim').addEventListener('click', () => {
-        if (!el('fee-checkbox').checked) {
-          el('err-fee').classList.remove('hidden');
-          return;
-        }
-        el('err-fee').classList.add('hidden');
-
-        const student = el('student-name').value.trim();
-        const isChanged = state.sameData === 'com_alteracao';
-        const mudouEscola = isChanged && state.changes.has('escola');
-        const mudouTurno = isChanged && state.changes.has('turno');
-
-        let situacao = 'Mesma escola e mesmo turno';
-        if (mudouEscola && mudouTurno) situacao = 'Troca de escola e turno';
-        else if (mudouEscola) situacao = 'Troca de escola';
-        else if (mudouTurno) situacao = 'Troca de turno';
-
-        sendToGoogleSheets(
-          {
-            aluno: student,
-            decisao: 'Sim, quero continuar em 2027',
-            situacao: situacao,
-            novaEscola: mudouEscola ? el('new-school').value.trim() : '',
-            novoTurno: mudouTurno ? el('new-shift').value : '',
-            ciencia: 'Ciente de reajuste em 2027',
-            observacao: ''
-          },
-          'A renovação de ' + student + ' para 2027 foi registrada com sucesso!'
-        );
-      });
-
-      // Submit INDECISO
-      el('btn-submit-indeciso').addEventListener('click', () => {
-        const student = el('student-name').value.trim();
-        sendToGoogleSheets(
-          {
-            aluno: student,
-            decisao: 'Ainda não decidi',
-            situacao: 'Indeciso',
-            novaEscola: '',
-            novoTurno: '',
-            ciencia: 'Ciente do prazo até dezembro',
-            observacao: ''
-          },
-          'Resposta registrada para ' + student + '. Lembrando que a vaga permanece reservada até o final de dezembro.'
-        );
-      });
-
-      // Submit NÃO
-      el('btn-submit-nao').addEventListener('click', () => {
-        const student = el('student-name').value.trim();
-        const obs = [el('decline-reason').value, el('decline-notes').value.trim()].filter(Boolean).join(' — ');
-        sendToGoogleSheets(
-          {
-            aluno: student,
-            decisao: 'Não vamos continuar em 2027',
-            situacao: 'Não continua',
-            novaEscola: '',
-            novoTurno: '',
-            ciencia: '',
-            observacao: obs
-          },
-          'Resposta registrada para ' + student + '. Agradecemos pela confiança ao longo deste ano!'
-        );
-      });
-
-      // Reset for another child
-      el('btn-another-child').addEventListener('click', () => {
-        el('student-name').value = '';
-        el('new-school').value = '';
-        el('new-shift').value = '';
-        el('decline-reason').value = '';
-        el('decline-notes').value = '';
-        el('fee-checkbox').checked = false;
-
-        state.decision = '';
-        state.sameData = '';
-        state.changes.clear();
-
-        document.querySelectorAll('#decision-options button, #same-data-options button').forEach((b) => {
-          b.classList.remove('selected');
-          const dot = b.querySelector('.radio-dot');
-          if (dot) {
-            dot.classList.remove('border-amber-600', 'bg-amber-500');
-            dot.classList.add('border-slate-300');
-          }
-        });
-        document.querySelectorAll('#change-toggles button').forEach((c) => {
-          c.classList.remove('bg-amber-500', 'text-slate-950', 'border-amber-600');
-          c.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
-        });
-        ['escola', 'turno'].forEach((k) => el('field-' + k).classList.add('hidden'));
-        el('changes-panel').classList.add('hidden');
-        showStep('step-1', 'Etapa 1 de 3 — Identificação', 33);
-      });
-
-      if (window.lucide) window.lucide.createIcons();
-    })();
+    loadAttendanceStorage();
+    lucide.createIcons();
+    initGoogleSignIn();
   </script>
 </body>
 </html>

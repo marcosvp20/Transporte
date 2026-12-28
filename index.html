@@ -59,10 +59,10 @@
 
       <div id="login-loading" class="hidden items-center justify-center gap-2 text-xs text-blue-300">
         <span class="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin inline-block"></span>
-        <span>Validando acesso e carregando dados...</span>
+        <span>Validando acesso e carregando planilha...</span>
       </div>
 
-      <p class="text-[11px] text-slate-500">Acesso restrito aos e-mails cadastrados.</p>
+      <p class="text-[11px] text-slate-500">Acesso restrito aos e-mails cadastrados na aba <strong>Usuarios</strong>.</p>
     </div>
   </div>
 
@@ -139,7 +139,7 @@
     const EXPENSE_REFS = ['Carro', 'Casa', 'Roça', 'Outros'];
 
     const state = {
-      idToken: null,
+      sessionToken: null,
       user: null,
       permissions: {},
       activeTab: 'clientes',
@@ -155,7 +155,9 @@
         paymentSearch: '',
         expenseMonth: 'Todos',
         expenseRef: 'Todas',
-        expenseSearch: ''
+        expenseSearch: '',
+        billingYear: 'AUTO',
+        otherYear: 'AUTO'
       },
       clients: [],
       routes: [],
@@ -204,6 +206,11 @@
       const m = s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
       if (m) return `${m[2]}/${m[3]}`;
       return '';
+    }
+
+    function getYearFromMes(mesStr) {
+      const m = String(mesStr || '').match(/(\d{4})/);
+      return m ? m[1] : '';
     }
 
     function nowLocalDateTimeInput() {
@@ -334,8 +341,10 @@
     }
 
     // =========================================================================
-    // API & GOOGLE AUTH
+    // API & GOOGLE AUTH (SESSÃO PERSISTENTE 30 DIAS EM localStorage)
     // =========================================================================
+    const SESSION_KEY = 'transporte_session_token_v1';
+
     async function apiCall(action, payload = {}, syncLabel = 'Salvando na planilha...') {
       setSyncing(true, syncLabel);
       try {
@@ -343,13 +352,13 @@
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ idToken: state.idToken, action, ...payload })
+          body: JSON.stringify({ sessionToken: state.sessionToken, action, ...payload })
         });
         const json = await res.json();
         if (!json.ok) {
           const msg = json.error || 'Erro ao comunicar com o servidor.';
-          if (/Sessão inválida|Token|não autorizado/i.test(msg)) {
-            logout(msg);
+          if (/Sessão|Token|não autorizado/i.test(msg)) {
+            logout(msg, false);
           }
           throw new Error(msg);
         }
@@ -359,8 +368,7 @@
       }
     }
 
-    async function loadBootstrap(showFeedback = false) {
-      const data = await apiCall('bootstrap', {}, 'Carregando planilha...');
+    function applyBootstrapData(data, showFeedback = false) {
       state.user = data.user;
       state.permissions = data.permissions || {};
       state.clients = data.clients || [];
@@ -374,7 +382,6 @@
         state.activeTab = 'clientes';
       }
 
-      // Default month filters to most recent available month
       const payMonths = [...new Set(state.payments.map(p => getMonthKeyFromISO(p.dataHora)).filter(Boolean))];
       if (state.filters.paymentMonth === 'Todos' && payMonths.length) {
         state.filters.paymentMonth = payMonths[payMonths.length - 1];
@@ -382,6 +389,14 @@
       const expMonths = [...new Set(state.expenses.map(e => getMonthKeyFromISO(e.data)).filter(Boolean))];
       if (state.filters.expenseMonth === 'Todos' && expMonths.length) {
         state.filters.expenseMonth = expMonths[expMonths.length - 1];
+      }
+      const billYears = [...new Set(state.billing.map(b => getYearFromMes(b.mes)).filter(Boolean))].sort().reverse();
+      if (state.filters.billingYear === 'AUTO') {
+        state.filters.billingYear = billYears.length ? billYears[0] : 'Todos';
+      }
+      const otherYears = [...new Set(state.otherExpenses.map(o => getYearFromMes(o.mes)).filter(Boolean))].sort().reverse();
+      if (state.filters.otherYear === 'AUTO') {
+        state.filters.otherYear = otherYears.length ? otherYears[0] : 'Todos';
       }
 
       document.getElementById('login-screen').classList.add('hidden');
@@ -393,6 +408,11 @@
       if (showFeedback) showToast('Dados atualizados!', 'info');
     }
 
+    async function loadBootstrap(showFeedback = false) {
+      const data = await apiCall('bootstrap', {}, 'Carregando planilha...');
+      applyBootstrapData(data, showFeedback);
+    }
+
     async function handleGoogleCredential(response) {
       const errBox = document.getElementById('login-error');
       const loadBox = document.getElementById('login-loading');
@@ -400,13 +420,22 @@
       loadBox.classList.remove('hidden');
       loadBox.classList.add('flex');
 
-      state.idToken = response.credential;
       try {
-        try { sessionStorage.setItem('transporte_id_token', state.idToken); } catch (_) {}
-        await loadBootstrap(false);
+        const res = await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', idToken: response.credential })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Falha ao autenticar.');
+
+        state.sessionToken = json.data.sessionToken;
+        try { localStorage.setItem(SESSION_KEY, state.sessionToken); } catch (_) {}
+        applyBootstrapData(json.data, false);
       } catch (err) {
-        state.idToken = null;
-        try { sessionStorage.removeItem('transporte_id_token'); } catch (_) {}
+        state.sessionToken = null;
+        try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
         errBox.textContent = err.message || 'Falha ao autenticar.';
         errBox.classList.remove('hidden');
       } finally {
@@ -415,10 +444,21 @@
       }
     }
 
-    function logout(reason = '') {
-      state.idToken = null;
+    function logout(reason = '', notifyServer = true) {
+      const oldToken = state.sessionToken;
+      state.sessionToken = null;
       state.user = null;
-      try { sessionStorage.removeItem('transporte_id_token'); } catch (_) {}
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+
+      if (notifyServer && oldToken) {
+        fetch(CONFIG.API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'logout', sessionToken: oldToken })
+        }).catch(() => {});
+      }
+
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('flex');
       document.getElementById('login-screen').classList.remove('hidden');
@@ -438,11 +478,11 @@
         return;
       }
 
-      // Restore session if present
+      // Restaura sessão persistente (30 dias) salva no aparelho
       let savedToken = null;
-      try { savedToken = sessionStorage.getItem('transporte_id_token'); } catch (_) {}
+      try { savedToken = localStorage.getItem(SESSION_KEY); } catch (_) {}
       if (savedToken) {
-        state.idToken = savedToken;
+        state.sessionToken = savedToken;
         document.getElementById('login-loading').classList.remove('hidden');
         document.getElementById('login-loading').classList.add('flex');
         loadBootstrap(false).catch(() => {
@@ -1737,28 +1777,45 @@
     // =========================================================================
     // VIEW 5: FATURAMENTO (Admin)
     // =========================================================================
+    function getFilteredBilling() {
+      if (state.filters.billingYear === 'Todos') return state.billing;
+      return state.billing.filter(b => getYearFromMes(b.mes) === state.filters.billingYear);
+    }
+
     function renderFaturamentoView() {
-      const sorted = [...state.billing].reverse();
-      const totalFat = state.billing.reduce((s, b) => s + b.faturamento, 0);
-      const totalLucro = state.billing.reduce((s, b) => s + (b.faturamento - b.despesas), 0);
+      const years = [...new Set(state.billing.map(b => getYearFromMes(b.mes)).filter(Boolean))].sort().reverse();
+      const filtered = getFilteredBilling();
+      const sorted = [...filtered].reverse();
+      const totalFat = filtered.reduce((s, b) => s + b.faturamento, 0);
+      const totalLucro = filtered.reduce((s, b) => s + (b.faturamento - b.despesas), 0);
+      const periodLabel = state.filters.billingYear === 'Todos' ? 'acumulado' : state.filters.billingYear;
 
       return `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-600">Filtrar por ano:</span>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${years.map(y => `
+              <button type="button" class="bill-year-btn px-3 py-1 rounded-full text-xs font-semibold transition-all ${state.filters.billingYear === y ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}" data-year="${y}">${y}</button>
+            `).join('')}
+            <button type="button" class="bill-year-btn px-3 py-1 rounded-full text-xs font-semibold transition-all ${state.filters.billingYear === 'Todos' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}" data-year="Todos">Todos</button>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm">
-            <p class="text-[11px] text-slate-300">Faturamento acumulado</p>
+            <p class="text-[11px] text-slate-300">Faturamento (${escapeHtml(periodLabel)})</p>
             <p class="text-lg font-bold mt-0.5">${formatBRL(totalFat)}</p>
           </div>
           <div class="bg-emerald-600 text-white rounded-2xl p-3.5 shadow-sm">
-            <p class="text-[11px] text-emerald-100">Lucro Líquido acumulado</p>
+            <p class="text-[11px] text-emerald-100">Lucro Líquido (${escapeHtml(periodLabel)})</p>
             <p class="text-lg font-bold mt-0.5">${formatBRL(totalLucro)}</p>
           </div>
         </div>
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm">
-          <p class="text-xs font-bold text-slate-800 mb-2">Evolução Mensal (Faturamento x Despesas)</p>
+          <p class="text-xs font-bold text-slate-800 mb-2">Evolução Mensal (${escapeHtml(periodLabel)})</p>
           <div class="relative h-52 w-full"><canvas id="billing-chart"></canvas></div>
         </div>
         <div class="space-y-2.5">
-          ${sorted.map(b => {
+          ${sorted.length === 0 ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 text-xs text-slate-500">Nenhum mês registrado para este ano.</div>` : sorted.map(b => {
             const lucro = b.faturamento - b.despesas;
             const margem = b.faturamento > 0 ? (lucro / b.faturamento) * 100 : 0;
             return `
@@ -1782,17 +1839,24 @@
     }
 
     function bindFaturamentoEvents() {
+      document.querySelectorAll('.bill-year-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filters.billingYear = btn.dataset.year;
+          renderApp();
+        });
+      });
+
       const ctx = document.getElementById('billing-chart');
       if (ctx && typeof Chart !== 'undefined') {
         if (billingChartInstance) { billingChartInstance.destroy(); billingChartInstance = null; }
-        const recent = state.billing.slice(-6);
+        const series = getFilteredBilling().slice(-12);
         billingChartInstance = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: recent.map(b => b.mes),
+            labels: series.map(b => b.mes.slice(0, 2) + '/' + b.mes.slice(-2)),
             datasets: [
-              { label: 'Faturamento', data: recent.map(b => b.faturamento), backgroundColor: '#2563eb', borderRadius: 6 },
-              { label: 'Despesas', data: recent.map(b => b.despesas), backgroundColor: '#f43f5e', borderRadius: 6 }
+              { label: 'Faturamento', data: series.map(b => b.faturamento), backgroundColor: '#2563eb', borderRadius: 6 },
+              { label: 'Despesas', data: series.map(b => b.despesas), backgroundColor: '#f43f5e', borderRadius: 6 }
             ]
           },
           options: {
@@ -1853,17 +1917,31 @@
     // VIEW 6: OUTROS GASTOS (Admin)
     // =========================================================================
     function renderOutrosView() {
-      const sorted = [...state.otherExpenses].reverse();
-      const totalCasa = state.otherExpenses.reduce((s, o) => s + o.casa, 0);
-      const totalRoca = state.otherExpenses.reduce((s, o) => s + o.roca, 0);
+      const years = [...new Set(state.otherExpenses.map(o => getYearFromMes(o.mes)).filter(Boolean))].sort().reverse();
+      const filtered = state.filters.otherYear === 'Todos'
+        ? state.otherExpenses
+        : state.otherExpenses.filter(o => getYearFromMes(o.mes) === state.filters.otherYear);
+      const sorted = [...filtered].reverse();
+      const totalCasa = filtered.reduce((s, o) => s + o.casa, 0);
+      const totalRoca = filtered.reduce((s, o) => s + o.roca, 0);
+      const periodLabel = state.filters.otherYear === 'Todos' ? 'Total' : state.filters.otherYear;
 
       return `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-600">Filtrar por ano:</span>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${years.map(y => `
+              <button type="button" class="other-year-btn px-3 py-1 rounded-full text-xs font-semibold transition-all ${state.filters.otherYear === y ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}" data-year="${y}">${y}</button>
+            `).join('')}
+            <button type="button" class="other-year-btn px-3 py-1 rounded-full text-xs font-semibold transition-all ${state.filters.otherYear === 'Todos' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}" data-year="Todos">Todos</button>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-purple-600 text-white rounded-2xl p-3.5 shadow-sm"><p class="text-[11px] text-purple-100">Despesas Casa</p><p class="text-lg font-bold mt-0.5">${formatBRL(totalCasa)}</p></div>
-          <div class="bg-amber-600 text-white rounded-2xl p-3.5 shadow-sm"><p class="text-[11px] text-amber-100">Despesas Roça</p><p class="text-lg font-bold mt-0.5">${formatBRL(totalRoca)}</p></div>
+          <div class="bg-purple-600 text-white rounded-2xl p-3.5 shadow-sm"><p class="text-[11px] text-purple-100">Despesas Casa (${escapeHtml(periodLabel)})</p><p class="text-lg font-bold mt-0.5">${formatBRL(totalCasa)}</p></div>
+          <div class="bg-amber-600 text-white rounded-2xl p-3.5 shadow-sm"><p class="text-[11px] text-amber-100">Despesas Roça (${escapeHtml(periodLabel)})</p><p class="text-lg font-bold mt-0.5">${formatBRL(totalRoca)}</p></div>
         </div>
         <div class="space-y-2.5">
-          ${sorted.map(o => {
+          ${sorted.length === 0 ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 text-xs text-slate-500">Nenhum registro encontrado para este ano.</div>` : sorted.map(o => {
             const total = o.casa + o.roca;
             const casaPct = total > 0 ? Math.round((o.casa / total) * 100) : 50;
             return `
@@ -1878,6 +1956,15 @@
       `;
     }
 
+    function bindOutrosEvents() {
+      document.querySelectorAll('.other-year-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filters.otherYear = btn.dataset.year;
+          renderApp();
+        });
+      });
+    }
+
     // =========================================================================
     // RENDER & INIT
     // =========================================================================
@@ -1889,7 +1976,7 @@
       else if (state.activeTab === 'pagamentos') { main.innerHTML = renderPagamentosView(); bindPagamentosEvents(); }
       else if (state.activeTab === 'despesas') { main.innerHTML = renderDespesasView(); bindDespesasEvents(); }
       else if (state.activeTab === 'faturamento') { main.innerHTML = renderFaturamentoView(); bindFaturamentoEvents(); }
-      else if (state.activeTab === 'outros') { main.innerHTML = renderOutrosView(); }
+      else if (state.activeTab === 'outros') { main.innerHTML = renderOutrosView(); bindOutrosEvents(); }
 
       document.querySelectorAll('.unassigned-warning-btn').forEach(btn => btn.addEventListener('click', openUnassignedClientsModal));
       lucide.createIcons();
